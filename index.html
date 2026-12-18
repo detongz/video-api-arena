@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video API Arena — Compare 38 Live AI Video APIs &amp; Blind A/B Runner (Seedance 2.5, Kling 4.0, Wan 3.0, Hailuo H3)</title>
+  <meta name="description" content="Side-by-side AI video API comparator and BYOK blind A/B arena across 38 live models: Seedance 2.5/2.0, Kling 4.0/3.0/Avatar, Alibaba Wan 3.0 &amp; HappyHorse 1.1, and MiniMax Hailuo H3. Keyless cost formulas, exact JSON/cURL/Python payloads, sessionStorage-only BYOK key handling, and localStorage task resume.">
+  <meta property="og:title" content="Video API Arena — 38 Live AI Video APIs Spec Comparator &amp; BYOK Blind A/B Runner">
+  <meta property="og:description" content="Compare official USD list pricing, async payloads, and run blind A/B evaluations across Seedance 2.5, Kling 4.0, Wan 3.0, HappyHorse 1.1, and MiniMax Hailuo H3. Zero fabricated benchmarks.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://detongz.github.io/video-api-arena/">
+  <link rel="canonical" href="https://detongz.github.io/video-api-arena/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Video API Arena",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web",
+    "url": "https://detongz.github.io/video-api-arena/",
+    "codeRepository": "https://github.com/detongz/video-api-arena",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "Zero-build side-by-side spec, cost, and async payload comparator plus optional BYOK blind A/B runner for 38 live AI video generation models (Seedance 2.5/2.0, Kling 4.0/3.0, Alibaba Wan 3.0 / HappyHorse 1.1, MiniMax Hailuo H3)."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --bg-elevated: #0f1624;
+      --bg-card: #131c2e;
+      --bg-input: #0b111e;
+      --border: #23304a;
+      --border-strong: #334669;
+      --text: #e6edf7;
+      --text-muted: #93a4be;
+      --text-dim: #6c7f9e;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --slot-a: #38bdf8;
+      --slot-a-soft: rgba(56, 189, 248, 0.12);
+      --slot-b: #34d399;
+      --slot-b-soft: rgba(52, 211, 153, 0.12);
+      --purple: #a78bfa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.13);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.13);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 0.12em 0.36em;
+      border-radius: 5px;
+      color: #cde8ff;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      background: #070b12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #d7e7fb;
+      max-width: 100%;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+      color: inherit;
+      word-break: normal;
+    }
+
+    main, section, .panel, .card, .two-col > *, .grid-2 > *, .field, .code-wrap {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .container {
+      width: min(100%, 1280px);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 12, 20, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      flex-shrink: 0;
+    }
+    .brand-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+    .nav-links a { color: var(--text-muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 28px 0 20px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      max-width: 860px;
+      font-size: 0.96rem;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pill strong { color: var(--text); font-weight: 600; }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mode-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 13px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .mode-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .mode-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(52, 211, 153, 0.08));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+    }
+    .mode-tab-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-tab-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-cyan { background: var(--slot-a-soft); color: var(--slot-a); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-green { background: var(--slot-b-soft); color: var(--slot-b); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .badge-err { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.35); }
+    .badge-muted { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Presets */
+    .presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+    .preset-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    /* Panels & Forms */
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .model-pick-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-a { width: 8px; height: 8px; border-radius: 50%; background: var(--slot-a); display: inline-block; }
+    .dot-b { width: 8px; height: 8px; border-radius: 50%; background: var(--slot-b); display: inline-block; }
+
+    select, input[type="text"], input[type="password"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      line-height: 1.45;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .seg-group {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border: none;
+      color: #04101c;
+      font-weight: 700;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+    }
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--red);
+      background: rgba(248, 113, 113, 0.08);
+    }
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--red);
+      background: rgba(248, 113, 113, 0.16);
+    }
+    .btn-mini {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-mini:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .controls-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .seedance-tok-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .seedance-tok-inline input {
+      width: 150px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+    }
+
+    /* Side-by-Side Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .model-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .model-card.slot-a { border-top: 3px solid var(--slot-a); }
+    .model-card.slot-b { border-top: 3px solid var(--slot-b); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.3;
+    }
+    .card-id {
+      margin-top: 3px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .metric-val.cost-a { color: var(--slot-a); }
+    .metric-val.cost-b { color: var(--slot-b); }
+    .metric-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .notice-box {
+      font-size: 0.8rem;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.06);
+      color: var(--text-muted);
+    }
+    .notice-box.warn {
+      background: var(--amber-soft);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .notice-box.info {
+      background: var(--slot-a-soft);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    .notice-box.success {
+      background: var(--slot-b-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+    .notice-box.err {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    /* Code Tabs */
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .code-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .code-tab {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .code-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Delta Strip */
+    .delta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+    }
+    .delta-item-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+    .delta-item-val {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Mode 2 Arena Specific */
+    .hidden { display: none !important; }
+
+    .key-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .key-row input {
+      flex: 1 1 260px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .confirm-banner {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .confirm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .confirm-check input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .video-stage {
+      background: #05080f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      gap: 8px;
+    }
+    .video-stage video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .vote-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .vote-btn {
+      flex: 1 1 130px;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .vote-btn:hover { border-color: var(--accent); }
+    .vote-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+    }
+
+    /* Static SEO Catalog Table */
+    .catalog-section {
+      margin-top: 28px;
+    }
+    .catalog-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .catalog-controls input {
+      flex: 1 1 240px;
+    }
+    .catalog-controls select {
+      flex: 0 1 220px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 760px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #0c1322;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.04);
+    }
+    .mono-sub {
+      margin-top: 3px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .family-tag, .unit-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .tier-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: 420px;
+    }
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.73rem;
+      padding: 2px 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text-muted);
+    }
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Ecosystem & Disclosure Footer */
+    .footer {
+      margin-top: 36px;
+      border-top: 1px solid var(--border);
+      padding: 26px 0 42px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 20px;
+    }
+    .eco-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .eco-card strong {
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .eco-card span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .disclosure-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #10243d;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 99;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 36px);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+      .params-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .delta-strip { grid-template-columns: 1fr; }
+      .eco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .container { padding: 0 14px; }
+      .mode-tabs { grid-template-columns: 1fr; }
+      .model-pick-row { grid-template-columns: 1fr; }
+      .params-grid { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: 1fr; }
+      .eco-grid { grid-template-columns: 1fr; }
+      .panel, .model-card { padding: 14px; }
+      .nav-links { gap: 10px; font-size: 0.8rem; }
+      pre { font-size: 0.74rem; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="./" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Video API Arena</span>
+        <span class="brand-pill"><!-- SYNC:COUNT_START -->38<!-- SYNC:COUNT_END --> Live Models</span>
+      </a>
+      <nav class="nav-links" aria-label="Ecosystem navigation">
+        <a href="https://detongz.github.io/video-api-cost-calculator/" target="_blank" rel="noopener">Cost Calculator</a>
+        <a href="https://github.com/detongz/hopbase-api-skill" target="_blank" rel="noopener">Agent Skill</a>
+        <a href="https://github.com/detongz/llm-gateway-429-bench" target="_blank" rel="noopener">429 Bench</a>
+        <a href="https://github.com/detongz/video-api-arena" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>AI Video API Arena — Spec, Cost, Payload &amp; Blind A/B Runner</h1>
+      <p class="hero-sub">
+        Compare all <strong><!-- SYNC:COUNT_START -->38<!-- SYNC:COUNT_END --> live video generation APIs</strong>
+        (ByteDance Seedance 2.5 / 2.0, Kuaishou Kling 4.0 / 3.0 / Avatar, Alibaba Wan 3.0 &amp; HappyHorse 1.1, MiniMax Hailuo H3)
+        from official HopBase list pricing. Inspect exact per-clip cost formulas and copy-ready cURL/Python async snippets with <strong>no API key required</strong>,
+        or bring your own key (<code>sessionStorage</code> only) to run blind A/B comparisons with <code>localStorage</code> task resume.
+      </p>
+      <div class="hero-badges">
+        <span class="pill">Pricing synced: <strong><!-- SYNC:DATE_START -->2026-12-18<!-- SYNC:DATE_END --></strong></span>
+        <span class="pill">Endpoints verified: <strong>llms.txt 2026-12-17</strong></span>
+        <span class="pill">Benchmarks: <strong>Zero fabricated numbers</strong></span>
+        <span class="pill">BYOK security: <strong>sessionStorage key · localStorage resume</strong></span>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Arena modes">
+        <button type="button" id="tabCompare" class="mode-tab active" role="tab" aria-selected="true" aria-controls="modeCompare">
+          <span class="mode-tab-title">Mode 1: Spec, Cost &amp; Payload Comparator <span class="badge badge-cyan">Keyless · Instant</span></span>
+          <span class="mode-tab-desc">Exact official list rates, transparent cost formulas, JSON request bodies, and 1-click cURL / Python async runners.</span>
+        </button>
+        <button type="button" id="tabArena" class="mode-tab" role="tab" aria-selected="false" aria-controls="modeArena">
+          <span class="mode-tab-title">Mode 2: BYOK Blind A/B Arena Runner <span class="badge badge-green">Optional API Key</span></span>
+          <span class="mode-tab-desc">Hide model names until revealed, confirm pre-run cost, resume in-flight task IDs across reloads, vote &amp; export Markdown scorecard.</span>
+        </button>
+      </div>
+
+      <div class="presets-bar" aria-label="Quick comparison presets">
+        <span class="presets-label">1-Click Matchups:</span>
+        <button type="button" class="preset-btn" data-a="dreamina-seedance-2-5-260628" data-b="kling-v4" data-sec="10" data-res="1080p">Seedance 2.5 vs Kling 4.0</button>
+        <button type="button" class="preset-btn" data-a="dreamina-seedance-2-5-260628" data-b="wan3.0-video" data-sec="10" data-res="1080p">Seedance 2.5 vs Wan 3.0</button>
+        <button type="button" class="preset-btn" data-a="kling-v4" data-b="kling-v4-flash" data-sec="10" data-res="720p">Kling 4.0 vs Kling 4.0 Flash</button>
+        <button type="button" class="preset-btn" data-a="dreamina-seedance-2-5-260628" data-b="MiniMax-H3" data-sec="10" data-res="720p">Seedance 2.5 vs Hailuo H3</button>
+        <button type="button" class="preset-btn" data-a="dreamina-seedance-2-5-flash-261115" data-b="kling-v3" data-sec="5" data-res="720p">Seedance 2.5 Flash vs Kling 3.0</button>
+        <button type="button" class="preset-btn" data-a="wan3.0-video" data-b="happyhorse-1.1-t2v" data-sec="10" data-res="1080p">Wan 3.0 vs HappyHorse 1.1</button>
+      </div>
+    </section>
+
+    <!-- Shared Controls -->
+    <section class="panel" aria-label="Matchup configuration">
+      <div class="model-pick-row">
+        <div class="field">
+          <label for="modelA"><span class="dot-a"></span> Model A</label>
+          <select id="modelA"></select>
+        </div>
+        <button type="button" id="swapBtn" class="btn" title="Swap Model A and Model B">Swap A ↔ B</button>
+        <div class="field">
+          <label for="modelB"><span class="dot-b"></span> Model B</label>
+          <select id="modelB"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="promptInput">Prompt (shared across both models &amp; generated payloads)</label>
+        <textarea id="promptInput" rows="2">Slow cinematic dolly-in through a rain-slicked Tokyo ramen alley at night, steam rising past glowing paper lanterns, shallow depth of field, 35mm film texture</textarea>
+      </div>
+
+      <div class="params-grid">
+        <div class="field">
+          <label>Duration</label>
+          <div class="seg-group" id="secGroup">
+            <button type="button" class="seg-btn" data-sec="5">5s</button>
+            <button type="button" class="seg-btn active" data-sec="10">10s</button>
+            <button type="button" class="seg-btn" data-sec="15">15s</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Target Resolution</label>
+          <div class="seg-group" id="resGroup">
+            <button type="button" class="seg-btn" data-res="720p">720p</button>
+            <button type="button" class="seg-btn active" data-res="1080p">1080p</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ratioSelect">Aspect Ratio</label>
+          <select id="ratioSelect">
+            <option value="16:9" selected>16:9 (Landscape)</option>
+            <option value="9:16">9:16 (Vertical)</option>
+            <option value="1:1">1:1 (Square)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Generated Audio</label>
+          <div class="seg-group" id="audioGroup">
+            <button type="button" class="seg-btn active" data-audio="0">Silent</button>
+            <button type="button" class="seg-btn" data-audio="1">With Audio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-footer">
+        <div class="seedance-tok-inline">
+          <label for="customTokens">Optional Seedance <code>completion_tokens</code> (for 1080p/4K):</label>
+          <input type="number" id="customTokens" min="1000" step="10000" placeholder="e.g. 450000">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="copyShareBtn" class="btn">Copy Shareable Link</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 1: KEYLESS SPEC, COST & PAYLOAD COMPARATOR -->
+    <section id="modeCompare" aria-label="Mode 1: Spec, Cost and Payload Comparator">
+      <div class="two-col">
+        <article class="model-card slot-a" id="compareCardA"></article>
+        <article class="model-card slot-b" id="compareCardB"></article>
+      </div>
+      <div class="delta-strip" id="deltaStrip"></div>
+    </section>
+
+    <!-- MODE 2: BYOK BLIND A/B ARENA RUNNER -->
+    <section id="modeArena" class="hidden" aria-label="Mode 2: BYOK Blind A/B Arena Runner">
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>BYOK Credentials &amp; Safety Controls</span>
+          <span class="badge badge-green">Browser-Only · Zero Proxy</span>
+        </h2>
+        <div class="notice-box info" style="margin-bottom:12px;">
+          <strong>Key privacy &amp; anti-double-billing guarantee:</strong>
+          Your API key is kept strictly in browser <code>sessionStorage</code> (cleared when this tab closes; never written to <code>localStorage</code>, URL params, or console logs) and sent exclusively to <code>https://api.hop-base.com</code>.
+          Active async <code>task_id</code> records persist in <code>localStorage</code> so refreshing the page resumes polling instead of submitting duplicate billable jobs.
+        </div>
+
+        <div class="key-row">
+          <input type="password" id="apiKeyInput" autocomplete="off" spellcheck="false" placeholder="Paste HopBase API key (sk-...) — stored in sessionStorage only">
+          <button type="button" id="saveKeyBtn" class="btn">Save to Session</button>
+          <button type="button" id="verifyKeyBtn" class="btn">Verify Key (/v1/models)</button>
+          <button type="button" id="clearKeyBtn" class="btn btn-danger">Clear Key</button>
+        </div>
+        <div id="keyStatus" class="mono-sub" style="margin-top:8px;">No session key stored.</div>
+
+        <div style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label class="confirm-check" style="margin:0;">
+            <input type="checkbox" id="blindToggle" checked>
+            <span><strong>Blind Mode:</strong> Hide model names, IDs, and rates + randomize Left/Right placement until revealed</span>
+          </label>
+        </div>
+
+        <div class="confirm-banner" id="preRunBanner">
+          <div style="font-weight:700;color:#fde68a;">Pre-Run Cost Confirmation (Real Billable API Calls)</div>
+          <div id="preRunSummary" style="font-size:0.84rem;color:var(--text);"></div>
+          <div id="preRunWarning" class="notice-box warn hidden"></div>
+          <label class="confirm-check">
+            <input type="checkbox" id="confirmSpendCheck">
+            <span>I understand clicking Run submits <strong>2 real billable asynchronous video tasks</strong> to <code>https://api.hop-base.com</code> under my API key.</span>
+          </label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="runArenaBtn" class="btn btn-primary" disabled>Run Side-by-Side Generation (2 Async Tasks)</button>
+            <button type="button" id="pollNowBtn" class="btn hidden">Poll Active Tasks Now</button>
+            <button type="button" id="resetArenaBtn" class="btn hidden">Start New Matchup</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resumeBanner" class="notice-box success hidden" style="margin-bottom:16px;"></div>
+
+      <div class="two-col" id="arenaSlotsWrap">
+        <article class="model-card slot-a" id="arenaSlotLeft"></article>
+        <article class="model-card slot-b" id="arenaSlotRight"></article>
+      </div>
+
+      <div class="panel" id="votePanel">
+        <h2 class="panel-title">
+          <span>Blind Evaluation, Reveal &amp; Markdown Scorecard</span>
+          <span id="revealBadge" class="badge badge-muted">Waiting for run</span>
+        </h2>
+        <div class="vote-bar" style="margin-bottom:12px;">
+          <button type="button" class="vote-btn" data-vote="left">Candidate A Wins</button>
+          <button type="button" class="vote-btn" data-vote="tie">Tie</button>
+          <button type="button" class="vote-btn" data-vote="right">Candidate B Wins</button>
+          <button type="button" class="vote-btn" data-vote="both_failed">Both Failed</button>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="evalNotes">Reviewer notes (included in exported Markdown scorecard)</label>
+          <input type="text" id="evalNotes" placeholder="e.g. Candidate A preserved lantern reflections and pacing; Candidate B had slight morphing at 7s">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="revealBtn" class="btn btn-primary" disabled>Reveal Model Identities</button>
+          <button type="button" id="copyScorecardBtn" class="btn" disabled>Copy Markdown Scorecard</button>
+          <button type="button" id="downloadScorecardBtn" class="btn" disabled>Download .md Scorecard</button>
+        </div>
+      </div>
+
+      <div class="panel" id="historyPanel">
+        <h2 class="panel-title">
+          <span>Local Run History (<code>localStorage</code>)</span>
+          <button type="button" id="clearHistoryBtn" class="btn-mini">Clear Completed History</button>
+        </h2>
+        <div id="historyList" class="history-list">
+          <div class="mono-sub">No local runs recorded yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRE-RENDERED STATIC HTML CATALOG FOR CRAWLERS / NO-JS -->
+    <section class="catalog-section" id="catalog" aria-label="Full catalog of 38 live AI video models">
+      <h2 class="panel-title">
+        <span>All <!-- SYNC:COUNT_START -->38<!-- SYNC:COUNT_END --> Live Video Generation APIs (Official List Prices &amp; Async Endpoints)</span>
+        <span class="mono-sub">Pre-rendered static HTML — readable with JavaScript disabled</span>
+      </h2>
+      <div class="catalog-controls">
+        <input type="text" id="catalogSearch" placeholder="Filter by model ID, name, or provider (e.g. seedance, kling-v4, wan3.0, hailuo)...">
+        <select id="catalogFamily">
+          <option value="">All families (38 models)</option>
+          <option value="ByteDance Seedance">ByteDance Seedance</option>
+          <option value="Kuaishou Kling">Kuaishou Kling</option>
+          <option value="Alibaba Wan / HappyHorse">Alibaba Wan / HappyHorse</option>
+          <option value="MiniMax Hailuo H3">MiniMax Hailuo H3</option>
+        </select>
+        <select id="catalogUnit">
+          <option value="">All billing units</option>
+          <option value="second">Per output second</option>
+          <option value="token">Per 1M video tokens</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model &amp; Exact ID</th>
+              <th>Family</th>
+              <th>Billing Unit</th>
+              <th>Official List Pricing Tiers (USD)</th>
+              <th>Verified Async Endpoints</th>
+              <th>Compare</th>
+            </tr>
+          </thead>
+          <tbody id="static-catalog-tbody">
+          <!-- SYNC:CATALOG_ROWS_START -->
+          <tr data-model-id="doubao-seedance-2-0-260128-a" data-family="ByteDance Seedance" data-unit="token" data-search="doubao-seedance-2-0-260128-a seedance 2.0 (doubao 260128-a) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.0 (Doubao 260128-a)</strong><div class="mono-sub"><code>doubao-seedance-2-0-260128-a</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_no_ref</code> $7.5/1M tok</span> <span class="tier-pill"><code>1080p_with_ref</code> $4.559/1M tok</span> <span class="tier-pill"><code>480p_no_ref</code> $6.765/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $4.118/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $6.765/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $4.118/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="doubao-seedance-2-0-260128-a">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="doubao-seedance-2-0-260128-a">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="doubao-seedance-2-0-fast-260128-a" data-family="ByteDance Seedance" data-unit="token" data-search="doubao-seedance-2-0-fast-260128-a seedance 2.0 fast (doubao 260128-a) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.0 Fast (Doubao 260128-a)</strong><div class="mono-sub"><code>doubao-seedance-2-0-fast-260128-a</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>480p_no_ref</code> $5.441/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $3.235/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $5.441/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $3.235/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="doubao-seedance-2-0-fast-260128-a">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="doubao-seedance-2-0-fast-260128-a">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="doubao-seedance-2-0-mini-260615-a" data-family="ByteDance Seedance" data-unit="token" data-search="doubao-seedance-2-0-mini-260615-a seedance 2.0 mini (doubao 260615-a) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.0 Mini (Doubao 260615-a)</strong><div class="mono-sub"><code>doubao-seedance-2-0-mini-260615-a</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>480p_no_ref</code> $3.382/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $2.059/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $3.382/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $2.059/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="doubao-seedance-2-0-mini-260615-a">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="doubao-seedance-2-0-mini-260615-a">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="doubao-seedance-2-5-260628-a" data-family="ByteDance Seedance" data-unit="token" data-search="doubao-seedance-2-5-260628-a seedance 2.5 (doubao 260628-a) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.5 (Doubao 260628-a)</strong><div class="mono-sub"><code>doubao-seedance-2-5-260628-a</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_no_ref</code> $11.324/1M tok</span> <span class="tier-pill"><code>1080p_with_ref</code> $6.765/1M tok</span> <span class="tier-pill"><code>480p_no_ref</code> $10.294/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $6.176/1M tok</span> <span class="tier-pill"><code>4k_no_ref</code> $4.559/1M tok</span> <span class="tier-pill"><code>4k_with_ref</code> $2.794/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $10.294/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $6.176/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="doubao-seedance-2-5-260628-a">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="doubao-seedance-2-5-260628-a">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="doubao-seedance-2-5-flash-261115-a" data-family="ByteDance Seedance" data-unit="token" data-search="doubao-seedance-2-5-flash-261115-a seedance 2.5 flash (doubao 261115-a) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.5 Flash (Doubao 261115-a)</strong><div class="mono-sub"><code>doubao-seedance-2-5-flash-261115-a</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>480p_no_ref</code> $6.765/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $4.118/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $6.765/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $4.118/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="doubao-seedance-2-5-flash-261115-a">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="doubao-seedance-2-5-flash-261115-a">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="dreamina-seedance-2-0-260128" data-family="ByteDance Seedance" data-unit="token" data-search="dreamina-seedance-2-0-260128 seedance 2.0 (260128) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.0 (260128)</strong><div class="mono-sub"><code>dreamina-seedance-2-0-260128</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_no_ref</code> $7.7/1M tok</span> <span class="tier-pill"><code>1080p_with_ref</code> $4.7/1M tok</span> <span class="tier-pill"><code>480p_no_ref</code> $7/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $4.3/1M tok</span> <span class="tier-pill"><code>4k_no_ref</code> $4/1M tok</span> <span class="tier-pill"><code>4k_with_ref</code> $2.4/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $7/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $4.3/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="dreamina-seedance-2-0-260128">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="dreamina-seedance-2-0-260128">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="dreamina-seedance-2-0-260128-sr" data-family="ByteDance Seedance" data-unit="second" data-search="dreamina-seedance-2-0-260128-sr seedance 2.0 super-resolution bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.0 Super-Resolution</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>dreamina-seedance-2-0-260128-sr</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_per_second</code> $0.2544/s</span> <span class="tier-pill"><code>1080p_with_ref_per_second</code> $0.1588/s</span> <span class="tier-pill"><code>4k_per_second</code> $0.7206/s</span> <span class="tier-pill"><code>4k_with_ref_per_second</code> $0.4412/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="dreamina-seedance-2-0-260128-sr">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="dreamina-seedance-2-0-260128-sr">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="dreamina-seedance-2-0-fast-260128" data-family="ByteDance Seedance" data-unit="token" data-search="dreamina-seedance-2-0-fast-260128 seedance 2.0 fast (260128) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.0 Fast (260128)</strong><div class="mono-sub"><code>dreamina-seedance-2-0-fast-260128</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>480p_no_ref</code> $5.6/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $3.3/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $5.6/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $3.3/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="dreamina-seedance-2-0-fast-260128">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="dreamina-seedance-2-0-fast-260128">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="dreamina-seedance-2-0-mini-260615" data-family="ByteDance Seedance" data-unit="token" data-search="dreamina-seedance-2-0-mini-260615 seedance 2.0 mini (260615) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.0 Mini (260615)</strong><div class="mono-sub"><code>dreamina-seedance-2-0-mini-260615</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>480p_no_ref</code> $3.5/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $2.1/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $3.5/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $2.1/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="dreamina-seedance-2-0-mini-260615">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="dreamina-seedance-2-0-mini-260615">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="dreamina-seedance-2-5-260628" data-family="ByteDance Seedance" data-unit="token" data-search="dreamina-seedance-2-5-260628 seedance 2.5 (overseas) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.5 (Overseas)</strong><div class="mono-sub"><code>dreamina-seedance-2-5-260628</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_no_ref</code> $11.7/1M tok</span> <span class="tier-pill"><code>1080p_with_ref</code> $7/1M tok</span> <span class="tier-pill"><code>480p_no_ref</code> $10.7/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $6.4/1M tok</span> <span class="tier-pill"><code>4k_no_ref</code> $4.7/1M tok</span> <span class="tier-pill"><code>4k_with_ref</code> $2.9/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $10.7/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $6.4/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="dreamina-seedance-2-5-260628">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="dreamina-seedance-2-5-260628">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="dreamina-seedance-2-5-260628-sr" data-family="ByteDance Seedance" data-unit="second" data-search="dreamina-seedance-2-5-260628-sr seedance 2.5 super-resolution bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.5 Super-Resolution</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>dreamina-seedance-2-5-260628-sr</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_per_second</code> $0.3804/s</span> <span class="tier-pill"><code>1080p_with_ref_per_second</code> $0.2324/s</span> <span class="tier-pill"><code>4k_per_second</code> $1.0304/s</span> <span class="tier-pill"><code>4k_with_ref_per_second</code> $0.6244/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="dreamina-seedance-2-5-260628-sr">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="dreamina-seedance-2-5-260628-sr">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="dreamina-seedance-2-5-flash-261115" data-family="ByteDance Seedance" data-unit="token" data-search="dreamina-seedance-2-5-flash-261115 seedance 2.5 flash (overseas) bytedance seedance bytedance">
+            <td class="col-model"><strong>Seedance 2.5 Flash (Overseas)</strong><div class="mono-sub"><code>dreamina-seedance-2-5-flash-261115</code></div></td>
+            <td><span class="family-tag">ByteDance Seedance</span></td>
+            <td><span class="unit-tag">per 1M video tokens</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>480p_no_ref</code> $7/1M tok</span> <span class="tier-pill"><code>480p_with_ref</code> $4.3/1M tok</span> <span class="tier-pill"><code>720p_no_ref</code> $7/1M tok</span> <span class="tier-pill"><code>720p_with_ref</code> $4.3/1M tok</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="dreamina-seedance-2-5-flash-261115">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="dreamina-seedance-2-5-flash-261115">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-avatar" data-family="Kuaishou Kling" data-unit="second" data-search="kling-avatar kling avatar kuaishou kling kling">
+            <td class="col-model"><strong>Kling Avatar</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>kling-avatar</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>avatar_1080p</code> $0.1176/s</span> <span class="tier-pill"><code>avatar_720p</code> $0.05882/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-avatar">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-avatar">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-lip-sync" data-family="Kuaishou Kling" data-unit="second" data-search="kling-lip-sync kling lip sync kuaishou kling kling">
+            <td class="col-model"><strong>Kling Lip Sync</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>kling-lip-sync</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>lip_sync</code> $0.01471/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-lip-sync">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-lip-sync">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-o1" data-family="Kuaishou Kling" data-unit="second" data-search="kling-o1 kling o1 kuaishou kling kling">
+            <td class="col-model"><strong>Kling O1</strong><div class="mono-sub"><code>kling-o1</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_silent_noref</code> $0.1176/s</span> <span class="tier-pill"><code>1080p_silent_ref</code> $0.1765/s</span> <span class="tier-pill"><code>2k_silent_noref</code> $0.1765/s</span> <span class="tier-pill"><code>2k_silent_ref</code> $0.2647/s</span> <span class="tier-pill"><code>4k_silent_noref</code> $0.2647/s</span> <span class="tier-pill"><code>4k_silent_ref</code> $0.3971/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.08824/s</span> <span class="tier-pill"><code>720p_silent_ref</code> $0.1324/s</span> <span class="tier-pill"><code>multi_elements_1080p</code> $0.1765/s</span> <span class="tier-pill"><code>multi_elements_2k</code> $0.2647/s</span> <span class="tier-pill"><code>multi_elements_4k</code> $0.3971/s</span> <span class="tier-pill"><code>multi_elements_720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-o1">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-o1">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v1-6" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v1-6 kling 1.6 kuaishou kling kling">
+            <td class="col-model"><strong>Kling 1.6</strong><div class="mono-sub"><code>kling-v1-6</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_silent_noref</code> $0.1029/s</span> <span class="tier-pill"><code>2k_silent_noref</code> $0.1471/s</span> <span class="tier-pill"><code>4k_silent_noref</code> $0.2206/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.05882/s</span> <span class="tier-pill"><code>multi_elements_1080p</code> $0.1471/s</span> <span class="tier-pill"><code>multi_elements_2k</code> $0.1765/s</span> <span class="tier-pill"><code>multi_elements_4k</code> $0.2118/s</span> <span class="tier-pill"><code>multi_elements_720p</code> $0.08824/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v1-6">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v1-6">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v2-0" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v2-0 kling 2.0 kuaishou kling kling">
+            <td class="col-model"><strong>Kling 2.0</strong><div class="mono-sub"><code>kling-v2-0</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_silent_noref</code> $0.1029/s</span> <span class="tier-pill"><code>2k_silent_noref</code> $0.1471/s</span> <span class="tier-pill"><code>4k_silent_noref</code> $0.2206/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.05882/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v2-0">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v2-0">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v2-1" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v2-1 kling 2.1 kuaishou kling kling">
+            <td class="col-model"><strong>Kling 2.1</strong><div class="mono-sub"><code>kling-v2-1</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_silent_noref</code> $0.1029/s</span> <span class="tier-pill"><code>2k_silent_noref</code> $0.1471/s</span> <span class="tier-pill"><code>4k_silent_noref</code> $0.2206/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.05882/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v2-1">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v2-1">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v2-5-turbo" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v2-5-turbo kling 2.5 turbo kuaishou kling kling">
+            <td class="col-model"><strong>Kling 2.5 Turbo</strong><div class="mono-sub"><code>kling-v2-5-turbo</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_silent_noref</code> $0.07353/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.04412/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v2-5-turbo">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v2-5-turbo">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v2-6" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v2-6 kling 2.6 kuaishou kling kling">
+            <td class="col-model"><strong>Kling 2.6</strong><div class="mono-sub"><code>kling-v2-6</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_audio_noref</code> $0.1471/s</span> <span class="tier-pill"><code>1080p_silent_noref</code> $0.07353/s</span> <span class="tier-pill"><code>2k_audio_noref</code> $0.2206/s</span> <span class="tier-pill"><code>2k_silent_noref</code> $0.1103/s</span> <span class="tier-pill"><code>4k_audio_noref</code> $0.3309/s</span> <span class="tier-pill"><code>4k_silent_noref</code> $0.1647/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.04412/s</span> <span class="tier-pill"><code>motion_control_1080p</code> $0.1176/s</span> <span class="tier-pill"><code>motion_control_2k</code> $0.1765/s</span> <span class="tier-pill"><code>motion_control_4k</code> $0.2647/s</span> <span class="tier-pill"><code>motion_control_720p</code> $0.07353/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v2-6">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v2-6">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v2-6-motion-control" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v2-6-motion-control kling 2.6 motion control kuaishou kling kling">
+            <td class="col-model"><strong>Kling 2.6 Motion Control</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>kling-v2-6-motion-control</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>motion_control_1080p</code> $0.1176/s</span> <span class="tier-pill"><code>motion_control_720p</code> $0.07353/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v2-6-motion-control">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v2-6-motion-control">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v3" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v3 kling 3.0 kuaishou kling kling">
+            <td class="col-model"><strong>Kling 3.0</strong><div class="mono-sub"><code>kling-v3</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_audio_noref</code> $0.1765/s</span> <span class="tier-pill"><code>1080p_silent_noref</code> $0.1176/s</span> <span class="tier-pill"><code>2k_audio_noref</code> $0.2206/s</span> <span class="tier-pill"><code>2k_silent_noref</code> $0.1471/s</span> <span class="tier-pill"><code>4k_audio_noref</code> $0.4412/s</span> <span class="tier-pill"><code>4k_silent_noref</code> $0.4412/s</span> <span class="tier-pill"><code>720p_audio_noref</code> $0.1324/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.08824/s</span> <span class="tier-pill"><code>motion_control_1080p</code> $0.1765/s</span> <span class="tier-pill"><code>motion_control_2k</code> $0.2647/s</span> <span class="tier-pill"><code>motion_control_4k</code> $0.3971/s</span> <span class="tier-pill"><code>motion_control_720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v3">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v3">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v3-motion-control" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v3-motion-control kling 3.0 motion control kuaishou kling kling">
+            <td class="col-model"><strong>Kling 3.0 Motion Control</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>kling-v3-motion-control</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>motion_control_1080p</code> $0.1765/s</span> <span class="tier-pill"><code>motion_control_2k</code> $0.2647/s</span> <span class="tier-pill"><code>motion_control_4k</code> $0.3971/s</span> <span class="tier-pill"><code>motion_control_720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v3-motion-control">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v3-motion-control">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v3-omni" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v3-omni kling 3.0 omni kuaishou kling kling">
+            <td class="col-model"><strong>Kling 3.0 Omni</strong><div class="mono-sub"><code>kling-v3-omni</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_audio_noref</code> $0.1471/s</span> <span class="tier-pill"><code>1080p_audio_ref</code> $0.1765/s</span> <span class="tier-pill"><code>1080p_silent_noref</code> $0.1176/s</span> <span class="tier-pill"><code>1080p_silent_ref</code> $0.1765/s</span> <span class="tier-pill"><code>2k_audio_noref</code> $0.1765/s</span> <span class="tier-pill"><code>2k_audio_ref</code> $0.2206/s</span> <span class="tier-pill"><code>2k_silent_noref</code> $0.1471/s</span> <span class="tier-pill"><code>2k_silent_ref</code> $0.2206/s</span> <span class="tier-pill"><code>4k_audio_noref</code> $0.4412/s</span> <span class="tier-pill"><code>4k_silent_noref</code> $0.4412/s</span> <span class="tier-pill"><code>720p_audio_noref</code> $0.1176/s</span> <span class="tier-pill"><code>720p_audio_ref</code> $0.1324/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.08824/s</span> <span class="tier-pill"><code>720p_silent_ref</code> $0.1324/s</span> <span class="tier-pill"><code>multi_elements_1080p</code> $0.1765/s</span> <span class="tier-pill"><code>multi_elements_2k</code> $0.2206/s</span> <span class="tier-pill"><code>multi_elements_720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v3-omni">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v3-omni">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v3-turbo" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v3-turbo kling 3.0 turbo kuaishou kling kling">
+            <td class="col-model"><strong>Kling 3.0 Turbo</strong><div class="mono-sub"><code>kling-v3-turbo</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_voice_noref</code> $0.1471/s</span> <span class="tier-pill"><code>2k_voice_noref</code> $0.1765/s</span> <span class="tier-pill"><code>4k_voice_noref</code> $0.2118/s</span> <span class="tier-pill"><code>720p_voice_noref</code> $0.1176/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v3-turbo">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v3-turbo">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v4" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v4 kling 4.0 kuaishou kling kling">
+            <td class="col-model"><strong>Kling 4.0</strong><div class="mono-sub"><code>kling-v4</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p_audio_noref</code> $0.2206/s</span> <span class="tier-pill"><code>1080p_silent_noref</code> $0.2206/s</span> <span class="tier-pill"><code>720p_audio_noref</code> $0.1471/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.1471/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v4">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v4">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="kling-v4-flash" data-family="Kuaishou Kling" data-unit="second" data-search="kling-v4-flash kling 4.0 flash kuaishou kling kling">
+            <td class="col-model"><strong>Kling 4.0 Flash</strong><div class="mono-sub"><code>kling-v4-flash</code></div></td>
+            <td><span class="family-tag">Kuaishou Kling</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>720p_audio_noref</code> $0.08824/s</span> <span class="tier-pill"><code>720p_silent_noref</code> $0.08824/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="kling-v4-flash">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="kling-v4-flash">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="happyhorse-1.1-i2v" data-family="Alibaba Wan / HappyHorse" data-unit="second" data-search="happyhorse-1.1-i2v happyhorse 1.1 image-to-video (first frame) alibaba wan / happyhorse alibaba">
+            <td class="col-model"><strong>HappyHorse 1.1 Image-to-Video (First Frame)</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>happyhorse-1.1-i2v</code></div></td>
+            <td><span class="family-tag">Alibaba Wan / HappyHorse</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.1765/s</span> <span class="tier-pill"><code>480p</code> $0.06618/s</span> <span class="tier-pill"><code>720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /api/v1/services/aigc/video-generation/video-synthesis</code></div><div class="mono-sub"><code>GET /api/v1/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="happyhorse-1.1-i2v">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="happyhorse-1.1-i2v">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="happyhorse-1.1-r2v" data-family="Alibaba Wan / HappyHorse" data-unit="second" data-search="happyhorse-1.1-r2v happyhorse 1.1 reference-to-video alibaba wan / happyhorse alibaba">
+            <td class="col-model"><strong>HappyHorse 1.1 Reference-to-Video</strong> <span class="badge badge-warn">Specialized</span><div class="mono-sub"><code>happyhorse-1.1-r2v</code></div></td>
+            <td><span class="family-tag">Alibaba Wan / HappyHorse</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.1765/s</span> <span class="tier-pill"><code>480p</code> $0.06618/s</span> <span class="tier-pill"><code>720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /api/v1/services/aigc/video-generation/video-synthesis</code></div><div class="mono-sub"><code>GET /api/v1/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="happyhorse-1.1-r2v">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="happyhorse-1.1-r2v">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="happyhorse-1.1-t2v" data-family="Alibaba Wan / HappyHorse" data-unit="second" data-search="happyhorse-1.1-t2v happyhorse 1.1 text-to-video alibaba wan / happyhorse alibaba">
+            <td class="col-model"><strong>HappyHorse 1.1 Text-to-Video</strong><div class="mono-sub"><code>happyhorse-1.1-t2v</code></div></td>
+            <td><span class="family-tag">Alibaba Wan / HappyHorse</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.1765/s</span> <span class="tier-pill"><code>480p</code> $0.06618/s</span> <span class="tier-pill"><code>720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /api/v1/services/aigc/video-generation/video-synthesis</code></div><div class="mono-sub"><code>GET /api/v1/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="happyhorse-1.1-t2v">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="happyhorse-1.1-t2v">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="happywan" data-family="Alibaba Wan / HappyHorse" data-unit="second" data-search="happywan happywan omni reference video alibaba wan / happyhorse alibaba">
+            <td class="col-model"><strong>HappyWan Omni Reference Video</strong><div class="mono-sub"><code>happywan</code></div></td>
+            <td><span class="family-tag">Alibaba Wan / HappyHorse</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.1765/s</span> <span class="tier-pill"><code>480p</code> $0.04412/s</span> <span class="tier-pill"><code>720p</code> $0.08824/s</span></div></td>
+            <td class="col-ep"><div><code>POST /api/v1/services/aigc/video-generation/video-synthesis</code></div><div class="mono-sub"><code>GET /api/v1/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="happywan">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="happywan">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="happywan-prime" data-family="Alibaba Wan / HappyHorse" data-unit="second" data-search="happywan-prime happywan prime omni reference video alibaba wan / happyhorse alibaba">
+            <td class="col-model"><strong>HappyWan Prime Omni Reference Video</strong><div class="mono-sub"><code>happywan-prime</code></div></td>
+            <td><span class="family-tag">Alibaba Wan / HappyHorse</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.2647/s</span> <span class="tier-pill"><code>480p</code> $0.06618/s</span> <span class="tier-pill"><code>720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /api/v1/services/aigc/video-generation/video-synthesis</code></div><div class="mono-sub"><code>GET /api/v1/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="happywan-prime">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="happywan-prime">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="wan3.0-video" data-family="Alibaba Wan / HappyHorse" data-unit="second" data-search="wan3.0-video wan 3.0 omni reference video alibaba wan / happyhorse alibaba">
+            <td class="col-model"><strong>Wan 3.0 Omni Reference Video</strong><div class="mono-sub"><code>wan3.0-video</code></div></td>
+            <td><span class="family-tag">Alibaba Wan / HappyHorse</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.1765/s</span> <span class="tier-pill"><code>480p</code> $0.04412/s</span> <span class="tier-pill"><code>720p</code> $0.08824/s</span></div></td>
+            <td class="col-ep"><div><code>POST /api/v1/services/aigc/video-generation/video-synthesis</code></div><div class="mono-sub"><code>GET /api/v1/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="wan3.0-video">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="wan3.0-video">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="wan3.0-video-prime" data-family="Alibaba Wan / HappyHorse" data-unit="second" data-search="wan3.0-video-prime wan 3.0 prime omni reference video alibaba wan / happyhorse alibaba">
+            <td class="col-model"><strong>Wan 3.0 Prime Omni Reference Video</strong><div class="mono-sub"><code>wan3.0-video-prime</code></div></td>
+            <td><span class="family-tag">Alibaba Wan / HappyHorse</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.2647/s</span> <span class="tier-pill"><code>480p</code> $0.06618/s</span> <span class="tier-pill"><code>720p</code> $0.1324/s</span></div></td>
+            <td class="col-ep"><div><code>POST /api/v1/services/aigc/video-generation/video-synthesis</code></div><div class="mono-sub"><code>GET /api/v1/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="wan3.0-video-prime">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="wan3.0-video-prime">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="MiniMax-H3" data-family="MiniMax Hailuo H3" data-unit="second" data-search="minimax-h3 minimax hailuo h3 minimax hailuo h3 minimax">
+            <td class="col-model"><strong>MiniMax Hailuo H3</strong><div class="mono-sub"><code>MiniMax-H3</code></div></td>
+            <td><span class="family-tag">MiniMax Hailuo H3</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>2k</code> $0.1300/s</span> <span class="tier-pill"><code>768p</code> $0.08000/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="MiniMax-H3">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="MiniMax-H3">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="MiniMax-H3-Max" data-family="MiniMax Hailuo H3" data-unit="second" data-search="minimax-h3-max minimax hailuo h3 max minimax hailuo h3 minimax">
+            <td class="col-model"><strong>MiniMax Hailuo H3 Max</strong><div class="mono-sub"><code>MiniMax-H3-Max</code></div></td>
+            <td><span class="family-tag">MiniMax Hailuo H3</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>480p</code> $0.05000/s</span> <span class="tier-pill"><code>768p</code> $0.08000/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="MiniMax-H3-Max">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="MiniMax-H3-Max">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="MiniMax-H3-SelfHosted" data-family="MiniMax Hailuo H3" data-unit="second" data-search="minimax-h3-selfhosted minimax hailuo h3 self-hosted minimax hailuo h3 minimax">
+            <td class="col-model"><strong>MiniMax Hailuo H3 Self-hosted</strong><div class="mono-sub"><code>MiniMax-H3-SelfHosted</code></div></td>
+            <td><span class="family-tag">MiniMax Hailuo H3</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>1080p</code> $0.07353/s</span> <span class="tier-pill"><code>2k</code> $0.09191/s</span> <span class="tier-pill"><code>480p</code> $0.04368/s</span> <span class="tier-pill"><code>4k</code> $0.1103/s</span> <span class="tier-pill"><code>768p</code> $0.05515/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="MiniMax-H3-SelfHosted">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="MiniMax-H3-SelfHosted">Load B</button></div></td>
+          </tr>
+          <tr data-model-id="MiniMax-H3-SelfHosted-Lite" data-family="MiniMax Hailuo H3" data-unit="second" data-search="minimax-h3-selfhosted-lite minimax hailuo h3 self-hosted lite minimax hailuo h3 minimax">
+            <td class="col-model"><strong>MiniMax Hailuo H3 Self-hosted Lite</strong><div class="mono-sub"><code>MiniMax-H3-SelfHosted-Lite</code></div></td>
+            <td><span class="family-tag">MiniMax Hailuo H3</span></td>
+            <td><span class="unit-tag">per output second</span></td>
+            <td class="col-tiers"><div class="tier-list"><span class="tier-pill"><code>2k</code> $0.1300/s</span> <span class="tier-pill"><code>480p</code> $0.05000/s</span> <span class="tier-pill"><code>768p</code> $0.08000/s</span></div></td>
+            <td class="col-ep"><div><code>POST /v1/video/generate</code></div><div class="mono-sub"><code>GET /v1/video/tasks/{task_id}</code></div></td>
+            <td class="col-act"><div class="row-actions"><button type="button" class="btn-mini" data-load-slot="a" data-id="MiniMax-H3-SelfHosted-Lite">Load A</button><button type="button" class="btn-mini" data-load-slot="b" data-id="MiniMax-H3-SelfHosted-Lite">Load B</button></div></td>
+          </tr>
+          <!-- SYNC:CATALOG_ROWS_END -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>Open-Source AI Gateway &amp; Video Tooling Suite</strong>
+      <div class="eco-grid">
+        <a class="eco-card" href="https://github.com/detongz/video-api-arena" target="_blank" rel="noopener">
+          <strong>video-api-arena</strong>
+          <span>Side-by-side spec, payload comparator &amp; BYOK blind A/B runner for 38 live video APIs.</span>
+        </a>
+        <a class="eco-card" href="https://detongz.github.io/video-api-cost-calculator/" target="_blank" rel="noopener">
+          <strong>video-api-cost-calculator</strong>
+          <span>Monthly budget calculator &amp; Python CLI for 38 live AI video generation APIs.</span>
+        </a>
+        <a class="eco-card" href="https://github.com/detongz/hopbase-api-skill" target="_blank" rel="noopener">
+          <strong>hopbase-api-skill</strong>
+          <span>Installable Agent Skill (SKILL.md) for Claude Code, Codex CLI, Cursor &amp; OpenCode.</span>
+        </a>
+        <a class="eco-card" href="https://github.com/detongz/llm-gateway-429-bench" target="_blank" rel="noopener">
+          <strong>llm-gateway-429-bench</strong>
+          <span>Zero-dep CLI to verify gateway TTFT, SSE streaming, and 429 failover behavior.</span>
+        </a>
+      </div>
+
+      <div class="disclosure-box">
+        <strong>Sources &amp; Transparent Disclosure:</strong>
+        All 38 model IDs, tiers, and official USD list prices are synced verbatim from the live public HopBase pricing endpoint
+        (<a href="https://api.hop-base.com/api/v1/models/pricing" target="_blank" rel="noopener">api.hop-base.com/api/v1/models/pricing</a> ·
+        <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a>).
+        Async API endpoints and request shapes are verified against <a href="https://hop-base.com/llms.txt" target="_blank" rel="noopener">hop-base.com/llms.txt</a> (2026-12-17).
+        This tool contains <strong>zero fabricated latency benchmarks or synthetic video samples</strong>.
+        If you sign up for HopBase via our disclosed partner referral link (<a href="https://hop-base.com/?inv=d8cb8ays" target="_blank" rel="noopener">hop-base.com/?inv=d8cb8ays</a>), the maintainer may receive referral credit; you can always inspect pricing directly at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a>.
+        Released under the MIT License.
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- SYNC:MODELS_JSON_START -->
+  <script id="video-models-data" type="application/json">{"schema_version":1,"fetched_at":"2026-12-18T06:50:50Z","source_url":"https://api.hop-base.com/api/v1/models/pricing","llms_txt_url":"https://hop-base.com/llms.txt","llms_txt_verified_at":"2026-12-17","api_base":"https://api.hop-base.com","model_count":38,"models":[{"id":"doubao-seedance-2-0-260128-a","name":"Seedance 2.0 (Doubao 260128-a)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"1080p_no_ref":7.5,"1080p_with_ref":4.559,"480p_no_ref":6.765,"480p_with_ref":4.118,"720p_no_ref":6.765,"720p_with_ref":4.118},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p","1080p"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.0 (China group): video-token billed. Real-person ref images require POST /v1/sd/assets -> asset://id. 24h signed output URLs."},{"id":"doubao-seedance-2-0-fast-260128-a","name":"Seedance 2.0 Fast (Doubao 260128-a)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"480p_no_ref":5.441,"480p_with_ref":3.235,"720p_no_ref":5.441,"720p_with_ref":3.235},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.0 fast/mini (China group): 480p/720p, video-token billed. Real-person refs require /v1/sd/assets upload. 24h signed output URLs."},{"id":"doubao-seedance-2-0-mini-260615-a","name":"Seedance 2.0 Mini (Doubao 260615-a)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"480p_no_ref":3.382,"480p_with_ref":2.059,"720p_no_ref":3.382,"720p_with_ref":2.059},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.0 fast/mini (China group): 480p/720p, video-token billed. Real-person refs require /v1/sd/assets upload. 24h signed output URLs."},{"id":"doubao-seedance-2-5-260628-a","name":"Seedance 2.5 (Doubao 260628-a)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"1080p_no_ref":11.324,"1080p_with_ref":6.765,"480p_no_ref":10.294,"480p_with_ref":6.176,"4k_no_ref":4.559,"4k_with_ref":2.794,"720p_no_ref":10.294,"720p_with_ref":6.176},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p","1080p","4k"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.5 (China group): 4-30s (or -1), 480p/720p/1080p/4K, video-token billed. Public HTTP(S) refs only (no asset route). 24h signed output URLs."},{"id":"doubao-seedance-2-5-flash-261115-a","name":"Seedance 2.5 Flash (Doubao 261115-a)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"480p_no_ref":6.765,"480p_with_ref":4.118,"720p_no_ref":6.765,"720p_with_ref":4.118},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.5 Flash (China group): 4-30s (or -1), 480p/720p only (1080p/4K rejected), 24 fps, video-token billed. 24h signed output URLs."},{"id":"dreamina-seedance-2-0-260128","name":"Seedance 2.0 (260128)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"1080p_no_ref":7.7,"1080p_with_ref":4.7,"480p_no_ref":7,"480p_with_ref":4.3,"4k_no_ref":4,"4k_with_ref":2.4,"720p_no_ref":7,"720p_with_ref":4.3},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p","1080p","4k"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.0 (Overseas group): video-token billed. Real-person ref images require POST /v1/sd/assets -> asset://id. 24h signed output URLs."},{"id":"dreamina-seedance-2-0-260128-sr","name":"Seedance 2.0 Super-Resolution","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"second","rates":{"1080p_per_second":0.25441176470588234,"1080p_with_ref_per_second":0.1588235294117647,"4k_per_second":0.7205882352941176,"4k_with_ref_per_second":0.4411764705882353},"default_tier":"1080p_per_second","supported_resolutions":["1080p","4k"],"protocol":"seedance_sr","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":false,"duration_min":4,"duration_max":30,"notes":"Super-resolution video upscaler billed per output second (requires input video; not text-to-video)."},{"id":"dreamina-seedance-2-0-fast-260128","name":"Seedance 2.0 Fast (260128)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"480p_no_ref":5.6,"480p_with_ref":3.3,"720p_no_ref":5.6,"720p_with_ref":3.3},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.0 fast/mini (Overseas group): 480p/720p, video-token billed. Real-person refs require /v1/sd/assets upload. 24h signed output URLs."},{"id":"dreamina-seedance-2-0-mini-260615","name":"Seedance 2.0 Mini (260615)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"480p_no_ref":3.5,"480p_with_ref":2.1,"720p_no_ref":3.5,"720p_with_ref":2.1},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.0 fast/mini (Overseas group): 480p/720p, video-token billed. Real-person refs require /v1/sd/assets upload. 24h signed output URLs."},{"id":"dreamina-seedance-2-5-260628","name":"Seedance 2.5 (Overseas)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"1080p_no_ref":11.7,"1080p_with_ref":7,"480p_no_ref":10.7,"480p_with_ref":6.4,"4k_no_ref":4.7,"4k_with_ref":2.9,"720p_no_ref":10.7,"720p_with_ref":6.4},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p","1080p","4k"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.5 (Overseas group): 4-30s (or -1), 480p/720p/1080p/4K, video-token billed. Public HTTP(S) refs only (no asset route). 24h signed output URLs."},{"id":"dreamina-seedance-2-5-260628-sr","name":"Seedance 2.5 Super-Resolution","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"second","rates":{"1080p_per_second":0.3804411764705882,"1080p_with_ref_per_second":0.2323529411764706,"4k_per_second":1.0304411764705883,"4k_with_ref_per_second":0.6244117647058823},"default_tier":"1080p_per_second","supported_resolutions":["1080p","4k"],"protocol":"seedance_sr","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":false,"duration_min":4,"duration_max":30,"notes":"Super-resolution video upscaler billed per output second (requires input video; not text-to-video)."},{"id":"dreamina-seedance-2-5-flash-261115","name":"Seedance 2.5 Flash (Overseas)","platform":"seedance","vendor":"bytedance","series":"seedance","family":"ByteDance Seedance","price_unit":"token","rates":{"480p_no_ref":7,"480p_with_ref":4.3,"720p_no_ref":7,"720p_with_ref":4.3},"default_tier":"720p_no_ref","supported_resolutions":["480p","720p"],"protocol":"seedance","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":30,"notes":"Seedance 2.5 Flash (Overseas group): 4-30s (or -1), 480p/720p only (1080p/4K rejected), 24 fps, video-token billed. 24h signed output URLs."},{"id":"kling-avatar","name":"Kling Avatar","platform":"kling","vendor":"kling","series":"kling-human","family":"Kuaishou Kling","price_unit":"second","rates":{"avatar_1080p":0.11764705882352942,"avatar_720p":0.05882352941176471},"default_tier":"avatar_720p","supported_resolutions":["720p","1080p"],"protocol":"kling_avatar","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":false,"duration_min":1,"duration_max":20,"notes":"Digital human avatar: requires 1-5 portrait images + extra.sound_file or extra.audio_id. Do not pass duration (audio sets 1-20s length)."},{"id":"kling-lip-sync","name":"Kling Lip Sync","platform":"kling","vendor":"kling","series":"kling-human","family":"Kuaishou Kling","price_unit":"second","rates":{"lip_sync":0.014705882352941178},"default_tier":"lip_sync","supported_resolutions":[],"protocol":"kling_lip_sync","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":false,"duration_min":5,"duration_max":10,"notes":"Two-step lip sync: first call POST /v1/kling/faces with source media, then POST /v1/video/generate with session_id + face_choose."},{"id":"kling-o1","name":"Kling O1","platform":"kling","vendor":"kling","series":"kling-o1","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_silent_noref":0.11764705882352942,"1080p_silent_ref":0.17647058823529413,"2k_silent_noref":0.17647058823529413,"2k_silent_ref":0.2647058823529412,"4k_silent_noref":0.2647058823529412,"4k_silent_ref":0.3970588235294118,"720p_silent_noref":0.08823529411764706,"720p_silent_ref":0.1323529411764706,"multi_elements_1080p":0.17647058823529413,"multi_elements_2k":0.2647058823529412,"multi_elements_4k":0.3970588235294118,"multi_elements_720p":0.1323529411764706},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":10,"notes":"Kling O1 via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v1-6","name":"Kling 1.6","platform":"kling","vendor":"kling","series":"kling-1","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_silent_noref":0.10294117647058823,"2k_silent_noref":0.14705882352941177,"4k_silent_noref":0.22058823529411764,"720p_silent_noref":0.05882352941176471,"multi_elements_1080p":0.14705882352941177,"multi_elements_2k":0.17647058823529413,"multi_elements_4k":0.21176470588235294,"multi_elements_720p":0.08823529411764706},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":10,"notes":"Kling 1.6 via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v2-0","name":"Kling 2.0","platform":"kling","vendor":"kling","series":"kling-2","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_silent_noref":0.10294117647058823,"2k_silent_noref":0.14705882352941177,"4k_silent_noref":0.22058823529411764,"720p_silent_noref":0.05882352941176471},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":10,"notes":"Kling 2.0 via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v2-1","name":"Kling 2.1","platform":"kling","vendor":"kling","series":"kling-2","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_silent_noref":0.10294117647058823,"2k_silent_noref":0.14705882352941177,"4k_silent_noref":0.22058823529411764,"720p_silent_noref":0.05882352941176471},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":10,"notes":"Kling 2.1 via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v2-5-turbo","name":"Kling 2.5 Turbo","platform":"kling","vendor":"kling","series":"kling-2","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_silent_noref":0.07352941176470588,"720p_silent_noref":0.04411764705882353},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":10,"notes":"Kling 2.5 Turbo via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v2-6","name":"Kling 2.6","platform":"kling","vendor":"kling","series":"kling-2","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_audio_noref":0.14705882352941177,"1080p_silent_noref":0.07352941176470588,"2k_audio_noref":0.22058823529411764,"2k_silent_noref":0.11029411764705882,"4k_audio_noref":0.33088235294117646,"4k_silent_noref":0.1647058823529412,"720p_silent_noref":0.04411764705882353,"motion_control_1080p":0.11764705882352942,"motion_control_2k":0.17647058823529413,"motion_control_4k":0.2647058823529412,"motion_control_720p":0.07352941176470588},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":10,"notes":"Kling 2.6 via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v2-6-motion-control","name":"Kling 2.6 Motion Control","platform":"kling","vendor":"kling","series":"kling-2","family":"Kuaishou Kling","price_unit":"second","rates":{"motion_control_1080p":0.11764705882352942,"motion_control_720p":0.07352941176470588},"default_tier":"motion_control_720p","supported_resolutions":["720p","1080p"],"protocol":"kling_motion_control","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":false,"duration_min":5,"duration_max":10,"notes":"Motion control: requires 1 character image + 1 motion video (complete human upper body). Do not pass duration (follows motion video)."},{"id":"kling-v3","name":"Kling 3.0","platform":"kling","vendor":"kling","series":"kling-3","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_audio_noref":0.17647058823529413,"1080p_silent_noref":0.11764705882352942,"2k_audio_noref":0.22058823529411764,"2k_silent_noref":0.14705882352941177,"4k_audio_noref":0.4411764705882353,"4k_silent_noref":0.4411764705882353,"720p_audio_noref":0.1323529411764706,"720p_silent_noref":0.08823529411764706,"motion_control_1080p":0.17647058823529413,"motion_control_2k":0.2647058823529412,"motion_control_4k":0.3970588235294118,"motion_control_720p":0.1323529411764706},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Kling 3.0: supports standard T2V/I2V and structured multi-shot storyboards via shots object. Per-second billing; 24h signed output URLs."},{"id":"kling-v3-motion-control","name":"Kling 3.0 Motion Control","platform":"kling","vendor":"kling","series":"kling-3","family":"Kuaishou Kling","price_unit":"second","rates":{"motion_control_1080p":0.17647058823529413,"motion_control_2k":0.2647058823529412,"motion_control_4k":0.3970588235294118,"motion_control_720p":0.1323529411764706},"default_tier":"motion_control_720p","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling_motion_control","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":false,"duration_min":5,"duration_max":10,"notes":"Motion control: requires 1 character image + 1 motion video (complete human upper body). Do not pass duration (follows motion video)."},{"id":"kling-v3-omni","name":"Kling 3.0 Omni","platform":"kling","vendor":"kling","series":"kling-3","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_audio_noref":0.14705882352941177,"1080p_audio_ref":0.17647058823529413,"1080p_silent_noref":0.11764705882352942,"1080p_silent_ref":0.17647058823529413,"2k_audio_noref":0.17647058823529413,"2k_audio_ref":0.22058823529411764,"2k_silent_noref":0.14705882352941177,"2k_silent_ref":0.22058823529411764,"4k_audio_noref":0.4411764705882353,"4k_silent_noref":0.4411764705882353,"720p_audio_noref":0.11764705882352942,"720p_audio_ref":0.1323529411764706,"720p_silent_noref":0.08823529411764706,"720p_silent_ref":0.1323529411764706,"multi_elements_1080p":0.17647058823529413,"multi_elements_2k":0.22058823529411764,"multi_elements_720p":0.1323529411764706},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Kling 3.0 Omni: supports standard T2V/I2V and structured multi-shot storyboards via shots object. Per-second billing; 24h signed output URLs."},{"id":"kling-v3-turbo","name":"Kling 3.0 Turbo","platform":"kling","vendor":"kling","series":"kling-3","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_voice_noref":0.14705882352941177,"2k_voice_noref":0.17647058823529413,"4k_voice_noref":0.21176470588235294,"720p_voice_noref":0.11764705882352942},"default_tier":"720p_voice_noref","supported_resolutions":["720p","1080p","2k","4k"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":10,"notes":"Kling 3.0 Turbo via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v4","name":"Kling 4.0","platform":"kling","vendor":"kling","series":"kling-4","family":"Kuaishou Kling","price_unit":"second","rates":{"1080p_audio_noref":0.22058823529411764,"1080p_silent_noref":0.22058823529411764,"720p_audio_noref":0.14705882352941177,"720p_silent_noref":0.14705882352941177},"default_tier":"720p_silent_noref","supported_resolutions":["720p","1080p"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Kling 4.0 via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"kling-v4-flash","name":"Kling 4.0 Flash","platform":"kling","vendor":"kling","series":"kling-4","family":"Kuaishou Kling","price_unit":"second","rates":{"720p_audio_noref":0.08823529411764706,"720p_silent_noref":0.08823529411764706},"default_tier":"720p_silent_noref","supported_resolutions":["720p"],"protocol":"kling","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Kling 4.0 Flash via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."},{"id":"happyhorse-1.1-i2v","name":"HappyHorse 1.1 Image-to-Video (First Frame)","platform":"bailian","vendor":"alibaba","series":"happyhorse","family":"Alibaba Wan / HappyHorse","price_unit":"second","rates":{"1080p":0.17647058823529413,"480p":0.0661764705882353,"720p":0.1323529411764706},"default_tier":"720p","supported_resolutions":["480p","720p","1080p"],"protocol":"bailian_wan","submit_endpoint":"/api/v1/services/aigc/video-generation/video-synthesis","poll_endpoint":"/api/v1/tasks/{task_id}","text_to_video_ready":false,"duration_min":5,"duration_max":15,"notes":"HappyHorse 1.1 Image-to-Video (first frame required). Native DashScope-compatible paths; poll until output.task_status is SUCCEEDED."},{"id":"happyhorse-1.1-r2v","name":"HappyHorse 1.1 Reference-to-Video","platform":"bailian","vendor":"alibaba","series":"happyhorse","family":"Alibaba Wan / HappyHorse","price_unit":"second","rates":{"1080p":0.17647058823529413,"480p":0.0661764705882353,"720p":0.1323529411764706},"default_tier":"720p","supported_resolutions":["480p","720p","1080p"],"protocol":"bailian_wan","submit_endpoint":"/api/v1/services/aigc/video-generation/video-synthesis","poll_endpoint":"/api/v1/tasks/{task_id}","text_to_video_ready":false,"duration_min":5,"duration_max":15,"notes":"HappyHorse 1.1 Reference-to-Video (reference media required). Native DashScope-compatible paths; poll until output.task_status is SUCCEEDED."},{"id":"happyhorse-1.1-t2v","name":"HappyHorse 1.1 Text-to-Video","platform":"bailian","vendor":"alibaba","series":"happyhorse","family":"Alibaba Wan / HappyHorse","price_unit":"second","rates":{"1080p":0.17647058823529413,"480p":0.0661764705882353,"720p":0.1323529411764706},"default_tier":"720p","supported_resolutions":["480p","720p","1080p"],"protocol":"bailian_wan","submit_endpoint":"/api/v1/services/aigc/video-generation/video-synthesis","poll_endpoint":"/api/v1/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"HappyHorse 1.1 Text-to-Video. Native DashScope-compatible paths (POST /api/v1/services/aigc/video-generation/video-synthesis); poll until output.task_status is SUCCEEDED."},{"id":"happywan","name":"HappyWan Omni Reference Video","platform":"bailian","vendor":"alibaba","series":"happywan","family":"Alibaba Wan / HappyHorse","price_unit":"second","rates":{"1080p":0.17647058823529413,"480p":0.04411764705882353,"720p":0.08823529411764706},"default_tier":"720p","supported_resolutions":["480p","720p","1080p"],"protocol":"bailian_wan","submit_endpoint":"/api/v1/services/aigc/video-generation/video-synthesis","poll_endpoint":"/api/v1/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Mirrors official Alibaba Wan / DashScope async paths (POST /api/v1/services/aigc/video-generation/video-synthesis, poll GET /api/v1/tasks/{task_id} until SUCCEEDED). Per-second billing."},{"id":"happywan-prime","name":"HappyWan Prime Omni Reference Video","platform":"bailian","vendor":"alibaba","series":"happywan","family":"Alibaba Wan / HappyHorse","price_unit":"second","rates":{"1080p":0.2647058823529412,"480p":0.0661764705882353,"720p":0.1323529411764706},"default_tier":"720p","supported_resolutions":["480p","720p","1080p"],"protocol":"bailian_wan","submit_endpoint":"/api/v1/services/aigc/video-generation/video-synthesis","poll_endpoint":"/api/v1/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Mirrors official Alibaba Wan / DashScope async paths (POST /api/v1/services/aigc/video-generation/video-synthesis, poll GET /api/v1/tasks/{task_id} until SUCCEEDED). Per-second billing."},{"id":"wan3.0-video","name":"Wan 3.0 Omni Reference Video","platform":"bailian","vendor":"alibaba","series":"wan","family":"Alibaba Wan / HappyHorse","price_unit":"second","rates":{"1080p":0.17647058823529413,"480p":0.04411764705882353,"720p":0.08823529411764706},"default_tier":"720p","supported_resolutions":["480p","720p","1080p"],"protocol":"bailian_wan","submit_endpoint":"/api/v1/services/aigc/video-generation/video-synthesis","poll_endpoint":"/api/v1/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Mirrors official Alibaba Wan / DashScope async paths (POST /api/v1/services/aigc/video-generation/video-synthesis, poll GET /api/v1/tasks/{task_id} until SUCCEEDED). Per-second billing."},{"id":"wan3.0-video-prime","name":"Wan 3.0 Prime Omni Reference Video","platform":"bailian","vendor":"alibaba","series":"wan","family":"Alibaba Wan / HappyHorse","price_unit":"second","rates":{"1080p":0.2647058823529412,"480p":0.0661764705882353,"720p":0.1323529411764706},"default_tier":"720p","supported_resolutions":["480p","720p","1080p"],"protocol":"bailian_wan","submit_endpoint":"/api/v1/services/aigc/video-generation/video-synthesis","poll_endpoint":"/api/v1/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Mirrors official Alibaba Wan / DashScope async paths (POST /api/v1/services/aigc/video-generation/video-synthesis, poll GET /api/v1/tasks/{task_id} until SUCCEEDED). Per-second billing."},{"id":"MiniMax-H3","name":"MiniMax Hailuo H3","platform":"minimax","vendor":"minimax","series":"minimax-hailuo","family":"MiniMax Hailuo H3","price_unit":"second","rates":{"2k":0.13,"768p":0.08},"default_tier":"768p","supported_resolutions":["768p","2k"],"protocol":"minimax","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":15,"notes":"Official MiniMax v2 request shape: content[{type:'text',text}], duration 4-15s, resolution 768P or 2K, explicit ratio for T2V. 24h signed output URLs."},{"id":"MiniMax-H3-Max","name":"MiniMax Hailuo H3 Max","platform":"minimax","vendor":"minimax","series":"minimax-hailuo","family":"MiniMax Hailuo H3","price_unit":"second","rates":{"480p":0.05,"768p":0.08},"default_tier":"768p","supported_resolutions":["480p","768p"],"protocol":"minimax","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":5,"duration_max":15,"notes":"Fast-generation Hailuo H3 variant: duration 5-15s, resolution 480P or 768P (no 2K), explicit ratio for T2V. 24h signed output URLs."},{"id":"MiniMax-H3-SelfHosted","name":"MiniMax Hailuo H3 Self-hosted","platform":"minimax","vendor":"minimax","series":"minimax-hailuo","family":"MiniMax Hailuo H3","price_unit":"second","rates":{"1080p":0.07352941176470588,"2k":0.09191176470588236,"480p":0.043676470588235296,"4k":0.11029411764705882,"768p":0.05514705882352941},"default_tier":"768p","supported_resolutions":["480p","768p","1080p","2k","4k"],"protocol":"minimax","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":15,"notes":"Self-hosted Hailuo H3 deployment: duration 4-15s, resolution 480P/768P/1080P/2K/4K, lower per-second rate (typical render 3-6 min). 24h signed output URLs."},{"id":"MiniMax-H3-SelfHosted-Lite","name":"MiniMax Hailuo H3 Self-hosted Lite","platform":"minimax","vendor":"minimax","series":"minimax-hailuo","family":"MiniMax Hailuo H3","price_unit":"second","rates":{"2k":0.13,"480p":0.05,"768p":0.08},"default_tier":"768p","supported_resolutions":["480p","768p","2k"],"protocol":"minimax","submit_endpoint":"/v1/video/generate","poll_endpoint":"/v1/video/tasks/{task_id}","text_to_video_ready":true,"duration_min":4,"duration_max":15,"notes":"Self-hosted Lite deployment of open H3 base model: 4-15s (5-15s at 480P), resolution 480P/768P/2K, ratio must be 16:9 or 9:16. 24h signed output URLs."}]}</script>
+  <!-- SYNC:MODELS_JSON_END -->
+
+  <script>
+  (function () {
+    "use strict";
+
+    const API_BASE = "https://api.hop-base.com";
+    const SESSION_KEY_STORAGE = "hopbase_arena_api_key";
+    const LOCAL_RUNS_STORAGE = "hopbase_arena_runs_v1";
+    const SEEDANCE_TOK_PER_SEC_480_720 = 309000 / 15; // Published benchmark: ~309k tok / 15s (~20.6k tok/s)
+
+    const catalogEl = document.getElementById("video-models-data");
+    const CATALOG = JSON.parse(catalogEl.textContent || '{"models":[]}');
+    const MODELS = CATALOG.models || [];
+    const BY_ID = Object.fromEntries(MODELS.map((m) => [m.id, m]));
+
+    const state = {
+      mode: "compare",
+      a: "dreamina-seedance-2-5-260628",
+      b: "kling-v4",
+      sec: 10,
+      res: "1080p",
+      ratio: "16:9",
+      audio: false,
+      customTokens: null,
+      codeTab: { a: "json", b: "json" },
+      keyModels: null,
+      activeRunId: null,
+      runs: [],
+      pollTimer: null,
+      tickTimer: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label || "Copied to clipboard");
+      } catch (_e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(label || "Copied to clipboard");
+      }
+    }
+
+    function fmtUsd(val) {
+      if (val == null || Number.isNaN(val)) return "—";
+      if (val >= 1) return "$" + val.toFixed(4);
+      if (val >= 0.01) return "$" + val.toFixed(4);
+      return "$" + val.toFixed(5);
+    }
+
+    function fmtRate(rate, unit) {
+      if (unit === "token") return "$" + Number(rate) + " / 1M video tokens";
+      return "$" + Number(rate).toFixed(rate >= 0.1 ? 4 : 5) + " / sec";
+    }
+
+    function clamp(val, lo, hi) {
+      return Math.max(lo, Math.min(hi, val));
+    }
+
+    // Resolve exact tier key & effective resolution for a model without inventing unverified tiers
+    function resolveSpec(model, targetRes, withAudio, sec, customTokens) {
+      const rates = model.rates || {};
+      const keys = Object.keys(rates);
+      const wantRes = targetRes.toLowerCase(); // "720p" or "1080p"
+      let effectiveRes = wantRes;
+      let resMappedNote = "";
+
+      const hasRes = (r) =>
+        keys.some((k) => {
+          const kl = k.toLowerCase();
+          return kl === r || kl.startsWith(r + "_") || kl.endsWith("_" + r) || kl.includes("_" + r + "_");
+        });
+
+      if (!hasRes(wantRes)) {
+        if (wantRes === "720p" && hasRes("768p")) {
+          effectiveRes = "768p";
+          resMappedNote = "Requested 720p → mapped to 768P (native MiniMax resolution).";
+        } else if (wantRes === "1080p" && hasRes("2k") && !hasRes("1080p")) {
+          effectiveRes = "2k";
+          resMappedNote = "Requested 1080p → mapped to 2K (closest supported resolution on this model).";
+        } else if (wantRes === "1080p" && hasRes("720p")) {
+          effectiveRes = "720p";
+          resMappedNote = "Requested 1080p → mapped to 720p (maximum supported resolution on this model).";
+        } else if (wantRes === "1080p" && hasRes("768p")) {
+          effectiveRes = "768p";
+          resMappedNote = "Requested 1080p → mapped to 768P (maximum supported resolution on this model).";
+        } else if (wantRes === "720p" && hasRes("1080p")) {
+          effectiveRes = "1080p";
+          resMappedNote = "Requested 720p → mapped to 1080p (minimum supported resolution on this model).";
+        } else {
+          effectiveRes = (model.supported_resolutions && model.supported_resolutions[0]) || "720p";
+          if (model.protocol === "kling_lip_sync") {
+            resMappedNote = "Lip sync uses a flat per-second tier (lip_sync) matching source video resolution.";
+          }
+        }
+      }
+
+      // Pick best matching tier key
+      let tier = null;
+      const candidates = [];
+      if (model.protocol === "kling_lip_sync") {
+        candidates.push("lip_sync");
+      } else if (model.protocol === "kling_avatar") {
+        candidates.push("avatar_" + effectiveRes);
+      } else if (model.protocol === "kling_motion_control") {
+        candidates.push("motion_control_" + effectiveRes);
+      } else if (model.protocol === "seedance_sr") {
+        candidates.push(effectiveRes + "_per_second");
+      } else if (model.protocol === "seedance") {
+        candidates.push(effectiveRes + "_no_ref");
+      } else if (model.protocol === "kling") {
+        if (withAudio) {
+          candidates.push(effectiveRes + "_audio_noref", effectiveRes + "_voice_noref", effectiveRes + "_silent_noref");
+        } else {
+          candidates.push(effectiveRes + "_silent_noref", effectiveRes + "_audio_noref", effectiveRes + "_voice_noref");
+        }
+      } else {
+        candidates.push(effectiveRes);
+      }
+
+      for (const c of candidates) {
+        if (Object.prototype.hasOwnProperty.call(rates, c)) {
+          tier = c;
+          break;
+        }
+      }
+      if (!tier) {
+        tier = keys.find((k) => k.toLowerCase().includes(effectiveRes)) || model.default_tier || keys[0];
+      }
+
+      const rate = rates[tier];
+      const effSec = clamp(sec, model.duration_min || 4, model.duration_max || 15);
+      let durNote = "";
+      if (effSec !== sec && model.text_to_video_ready) {
+        durNote = `Requested ${sec}s clamped to ${effSec}s (model accepts ${model.duration_min}-${model.duration_max}s).`;
+      }
+
+      let estUsd = null;
+      let formula = "";
+      let basis = "";
+
+      if (model.price_unit === "second") {
+        estUsd = effSec * rate;
+        formula = `${effSec}s × $${Number(rate).toFixed(rate >= 0.1 ? 4 : 5)}/s = ${fmtUsd(estUsd)}`;
+        basis = "Exact official per-second list rate";
+      } else if (customTokens && customTokens > 0) {
+        estUsd = (customTokens / 1_000_000) * rate;
+        formula = `${Number(customTokens).toLocaleString()} tok ÷ 1M × $${Number(rate)} = ${fmtUsd(estUsd)}`;
+        basis = "Custom completion_tokens estimate";
+      } else if (tier.startsWith("480p") || tier.startsWith("720p")) {
+        const estTok = Math.round(effSec * SEEDANCE_TOK_PER_SEC_480_720);
+        estUsd = (estTok / 1_000_000) * rate;
+        formula = `~${estTok.toLocaleString()} tok (${effSec}s @ 20.6k/s) ÷ 1M × $${Number(rate)} ≈ ${fmtUsd(estUsd)}`;
+        basis = "Published 480p/720p benchmark (~309k tok / 15s)";
+      } else {
+        estUsd = null;
+        formula = `usage.completion_tokens ÷ 1,000,000 × $${Number(rate)} (enter observed tokens above for estimate; no unverified 1080p/4K multiplier assumed)`;
+        basis = "Exact video-token rate (actual billed in usage.cost_usd)";
+      }
+
+      return {
+        tier,
+        rate,
+        effectiveRes,
+        effSec,
+        resMappedNote,
+        durNote,
+        estUsd,
+        formula,
+        basis,
+      };
+    }
+
+    function buildPayload(model, spec, prompt, ratio, withAudio) {
+      const cleanPrompt = (prompt || "").trim() || "Slow dolly-in on a neon-lit street in light rain";
+      if (model.protocol === "seedance") {
+        return {
+          model: model.id,
+          content: [{ type: "text", text: cleanPrompt }],
+          duration: spec.effSec,
+          resolution: spec.effectiveRes,
+          ratio: ratio,
+          generate_audio: Boolean(withAudio),
+          watermark: false,
+        };
+      }
+      if (model.protocol === "seedance_sr") {
+        return {
+          model: model.id,
+          content: [{ type: "video_url", video_url: { url: "https://example.com/source-video.mp4" } }],
+          resolution: spec.effectiveRes,
+        };
+      }
+      if (model.protocol === "bailian_wan") {
+        const input = { prompt: cleanPrompt };
+        if (model.id.endsWith("-i2v")) {
+          input.img_url = "https://example.com/first-frame.jpg";
+        } else if (model.id.endsWith("-r2v")) {
+          input.reference_urls = ["https://example.com/reference-subject.jpg"];
+        }
+        return {
+          model: model.id,
+          input,
+          parameters: {
+            resolution: spec.effectiveRes.toUpperCase(),
+            duration: spec.effSec,
+          },
+        };
+      }
+      if (model.protocol === "minimax") {
+        const effRatio = model.id === "MiniMax-H3-SelfHosted-Lite" && ratio === "1:1" ? "16:9" : ratio;
+        return {
+          model: model.id,
+          content: [{ type: "text", text: cleanPrompt }],
+          resolution: spec.effectiveRes.toUpperCase(),
+          duration: spec.effSec,
+          ratio: effRatio,
+        };
+      }
+      if (model.protocol === "kling_avatar") {
+        return {
+          model: model.id,
+          images: ["https://example.com/portrait.jpg"],
+          resolution: spec.effectiveRes,
+          extra: { sound_file: "https://example.com/speech.mp3" },
+        };
+      }
+      if (model.protocol === "kling_lip_sync") {
+        return {
+          model: model.id,
+          session_id: "REPLACE_FROM_POST_V1_KLING_FACES",
+          face_choose: [{ face_id: "REPLACE_FACE_ID", sound_file: "https://example.com/speech.mp3" }],
+        };
+      }
+      if (model.protocol === "kling_motion_control") {
+        return {
+          model: model.id,
+          images: ["https://example.com/character.jpg"],
+          videos: ["https://example.com/motion.mp4"],
+          resolution: spec.effectiveRes,
+          extra: { character_orientation: "video" },
+        };
+      }
+      // Standard Kling text-to-video
+      return {
+        model: model.id,
+        prompt: cleanPrompt,
+        duration: spec.effSec,
+        resolution: spec.effectiveRes,
+        aspect_ratio: ratio,
+        audio: Boolean(withAudio),
+      };
+    }
+
+    function buildCurl(model, payload) {
+      const jsonCompact = JSON.stringify(payload);
+      const safeJson = jsonCompact.replace(/'/g, "'\\''");
+      const pollSample = API_BASE + model.poll_endpoint.replace("{task_id}", "$TASK_ID");
+      return [
+        `# 1. Submit async task (${model.id})`,
+        `curl -sS ${API_BASE}${model.submit_endpoint} \\`,
+        `  -H "Authorization: Bearer $HOPBASE_API_KEY" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -d '${safeJson}'`,
+        ``,
+        `# 2. Poll until completed/SUCCEEDED (persist TASK_ID to avoid double-billing!)`,
+        `curl -sS "${pollSample}" \\`,
+        `  -H "Authorization: Bearer $HOPBASE_API_KEY"`,
+      ].join("\n");
+    }
+
+    function buildPython(model, payload) {
+      const isWan = model.protocol === "bailian_wan";
+      const pyBody = JSON.stringify(payload, null, 2);
+      return [
+        `import json, os, time, urllib.request`,
+        ``,
+        `API_KEY = os.environ["HOPBASE_API_KEY"]`,
+        `HEADERS = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}`,
+        ``,
+        `def req_json(url, body=None):`,
+        `    data = json.dumps(body).encode() if body is not None else None`,
+        `    req = urllib.request.Request(url, data=data, headers=HEADERS)`,
+        `    with urllib.request.urlopen(req, timeout=30) as r:`,
+        `        return json.loads(r.read().decode())`,
+        ``,
+        `payload = ${pyBody}`,
+        `submit = req_json("${API_BASE}${model.submit_endpoint}", payload)`,
+        isWan
+          ? `task_id = submit.get("output", {}).get("task_id") or submit.get("task_id") or submit.get("id")`
+          : `task_id = submit.get("id") or submit.get("task", {}).get("id") or submit.get("task_id")`,
+        `print("Submitted task_id:", task_id)`,
+        ``,
+        `while True:`,
+        `    res = req_json(f"${API_BASE}${model.poll_endpoint}")`,
+        isWan
+          ? `    status = (res.get("output", {}).get("task_status") or res.get("status") or "").lower()`
+          : `    status = (res.get("status") or "").lower()`,
+        `    if status in ("completed", "succeeded", "failed", "cancelled", "canceled"):`,
+        `        print("Terminal status:", status)`,
+        `        print("Actual cost USD:", res.get("usage", {}).get("cost_usd"))`,
+        isWan
+          ? `        print("Video URL:", res.get("output", {}).get("video_url") or res.get("outputs"))`
+          : `        print("Outputs (valid 24h):", res.get("outputs"))`,
+        `        break`,
+        `    time.sleep(5)`,
+      ].join("\n");
+    }
+
+    function populateModelSelects() {
+      const families = [...new Set(MODELS.map((m) => m.family))];
+      const buildOptions = () =>
+        families
+          .map((fam) => {
+            const opts = MODELS.filter((m) => m.family === fam)
+              .map((m) => {
+                const suffix = m.text_to_video_ready ? "" : " [Specialized]";
+                return `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.id)})${suffix}</option>`;
+              })
+              .join("");
+            return `<optgroup label="${esc(fam)}">${opts}</optgroup>`;
+          })
+          .join("");
+
+      const html = buildOptions();
+      $("modelA").innerHTML = html;
+      $("modelB").innerHTML = html;
+      $("modelA").value = state.a;
+      $("modelB").value = state.b;
+    }
+
+    function renderCompareCard(slotKey, model) {
+      const prompt = $("promptInput").value;
+      const spec = resolveSpec(model, state.res, state.audio, state.sec, state.customTokens);
+      const payload = buildPayload(model, spec, prompt, state.ratio, state.audio);
+      const tab = state.codeTab[slotKey] || "json";
+
+      let codeText = "";
+      if (tab === "json") codeText = JSON.stringify(payload, null, 2);
+      else if (tab === "curl") codeText = buildCurl(model, payload);
+      else codeText = buildPython(model, payload);
+
+      const warnings = [];
+      if (!model.text_to_video_ready) {
+        warnings.push(`Specialized non-T2V workflow (${model.protocol}): inspect required media inputs in payload.`);
+      }
+      if (spec.resMappedNote) warnings.push(spec.resMappedNote);
+      if (spec.durNote) warnings.push(spec.durNote);
+
+      const costDisplay = spec.estUsd != null ? fmtUsd(spec.estUsd) : "Token-billed";
+      const badgeClass = slotKey === "a" ? "badge-cyan" : "badge-green";
+      const costClass = slotKey === "a" ? "cost-a" : "cost-b";
+
+      const container = $(slotKey === "a" ? "compareCardA" : "compareCardB");
+      container.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Model ${slotKey.toUpperCase()}: ${esc(model.name)}</h2>
+            <div class="card-id"><code>${esc(model.id)}</code> · ${esc(model.family)}</div>
+          </div>
+          <span class="badge ${badgeClass}">${model.price_unit === "token" ? "Video Tokens" : "Per Second"}</span>
+        </div>
+
+        ${warnings.length ? `<div class="notice-box warn">${warnings.map(esc).join("<br>")}</div>` : ""}
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Matched Tier &amp; Official List Rate</div>
+            <div class="metric-val">${esc(fmtRate(spec.rate, model.price_unit))}</div>
+            <div class="metric-sub">Tier: <code>${esc(spec.tier)}</code></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Pre-Run Est. (${spec.effSec}s · ${esc(spec.effectiveRes)})</div>
+            <div class="metric-val ${costClass}">${esc(costDisplay)}</div>
+            <div class="metric-sub">${esc(spec.basis)}</div>
+          </div>
+        </div>
+
+        <div class="notice-box">
+          <strong>Cost formula:</strong> <code>${esc(spec.formula)}</code>
+        </div>
+
+        <div class="endpoint-list">
+          <div><strong>Submit:</strong> <code>POST ${esc(model.submit_endpoint)}</code></div>
+          <div><strong>Poll:</strong> <code>GET ${esc(model.poll_endpoint)}</code></div>
+          <div><strong>Resolutions:</strong> ${model.supported_resolutions.map((r) => `<code>${esc(r)}</code>`).join(" ")} · <strong>Duration:</strong> ${model.duration_min}–${model.duration_max}s</div>
+        </div>
+
+        <div class="mono-sub" style="margin-top:0;">${esc(model.notes)}</div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-tabs">
+              <button type="button" class="code-tab ${tab === "json" ? "active" : ""}" data-slot="${slotKey}" data-tab="json">JSON Body</button>
+              <button type="button" class="code-tab ${tab === "curl" ? "active" : ""}" data-slot="${slotKey}" data-tab="curl">cURL (Submit + Poll)</button>
+              <button type="button" class="code-tab ${tab === "python" ? "active" : ""}" data-slot="${slotKey}" data-tab="python">Python Async Runner</button>
+            </div>
+            <button type="button" class="btn-mini" data-copy-slot="${slotKey}">Copy ${tab.toUpperCase()}</button>
+          </div>
+          <pre><code id="codeOut-${slotKey}">${esc(codeText)}</code></pre>
+        </div>
+      `;
+
+      container.querySelectorAll(".code-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.codeTab[slotKey] = btn.dataset.tab;
+          renderCompareCard(slotKey, model);
+        });
+      });
+      const copyBtn = container.querySelector(`[data-copy-slot="${slotKey}"]`);
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => copyText(codeText, `Copied Model ${slotKey.toUpperCase()} ${tab.toUpperCase()}`));
+      }
+    }
+
+    function renderDeltaStrip(modelA, modelB) {
+      const specA = resolveSpec(modelA, state.res, state.audio, state.sec, state.customTokens);
+      const specB = resolveSpec(modelB, state.res, state.audio, state.sec, state.customTokens);
+
+      let costDelta = "Compare via usage.cost_usd (1080p/4K Seedance is token-billed without fixed multiplier)";
+      if (specA.estUsd != null && specB.estUsd != null) {
+        if (Math.abs(specA.estUsd - specB.estUsd) < 1e-6) {
+          costDelta = `Equal estimated per-clip cost (${fmtUsd(specA.estUsd)})`;
+        } else if (specA.estUsd < specB.estUsd) {
+          const pct = ((1 - specA.estUsd / specB.estUsd) * 100).toFixed(1);
+          costDelta = `Model A is ~${pct}% lower (${fmtUsd(specA.estUsd)} vs ${fmtUsd(specB.estUsd)})`;
+        } else {
+          const pct = ((1 - specB.estUsd / specA.estUsd) * 100).toFixed(1);
+          costDelta = `Model B is ~${pct}% lower (${fmtUsd(specB.estUsd)} vs ${fmtUsd(specA.estUsd)})`;
+        }
+      }
+
+      const sameEp = modelA.submit_endpoint === modelB.submit_endpoint;
+      const epSummary = sameEp
+        ? `Unified route (${modelA.submit_endpoint})`
+        : `Different routes (${modelA.submit_endpoint} vs ${modelB.submit_endpoint})`;
+
+      const billingSummary = `${modelA.price_unit === "token" ? "A: Video Tokens" : "A: Per-Second"} · ${modelB.price_unit === "token" ? "B: Video Tokens" : "B: Per-Second"}`;
+
+      $("deltaStrip").innerHTML = `
+        <div>
+          <div class="delta-item-label">Per-Clip Cost Delta</div>
+          <div class="delta-item-val">${esc(costDelta)}</div>
+        </div>
+        <div>
+          <div class="delta-item-label">Endpoint Compatibility</div>
+          <div class="delta-item-val">${esc(epSummary)}</div>
+        </div>
+        <div>
+          <div class="delta-item-label">Billing Mechanics</div>
+          <div class="delta-item-val">${esc(billingSummary)}</div>
+        </div>
+      `;
+    }
+
+    function syncUrlParams() {
+      const p = new URLSearchParams();
+      p.set("a", state.a);
+      p.set("b", state.b);
+      p.set("sec", String(state.sec));
+      p.set("res", state.res);
+      if (state.ratio !== "16:9") p.set("ratio", state.ratio);
+      if (state.audio) p.set("audio", "1");
+      if (state.mode === "arena") p.set("mode", "arena");
+      const newUrl = window.location.pathname + "?" + p.toString();
+      window.history.replaceState(null, "", newUrl);
+    }
+
+    function updatePresetHighlight() {
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        const match = btn.dataset.a === state.a && btn.dataset.b === state.b;
+        btn.classList.toggle("active", match);
+      });
+    }
+
+    function updatePreRunBanner() {
+      const mA = BY_ID[state.a];
+      const mB = BY_ID[state.b];
+      if (!mA || !mB) return;
+      const sA = resolveSpec(mA, state.res, state.audio, state.sec, state.customTokens);
+      const sB = resolveSpec(mB, state.res, state.audio, state.sec, state.customTokens);
+
+      const lineA = `<strong>${esc(mA.name)}</strong> (<code>${esc(mA.id)}</code>) → <code>POST ${esc(mA.submit_endpoint)}</code> · ${sA.estUsd != null ? esc(fmtUsd(sA.estUsd)) : esc(fmtRate(sA.rate, mA.price_unit))}`;
+      const lineB = `<strong>${esc(mB.name)}</strong> (<code>${esc(mB.id)}</code>) → <code>POST ${esc(mB.submit_endpoint)}</code> · ${sB.estUsd != null ? esc(fmtUsd(sB.estUsd)) : esc(fmtRate(sB.rate, mB.price_unit))}`;
+      const combined =
+        sA.estUsd != null && sB.estUsd != null
+          ? `Combined estimated pre-run spend: <strong>${esc(fmtUsd(sA.estUsd + sB.estUsd))}</strong> (official list rates; failed tasks are not billed).`
+          : `At least one model uses 1080p/4K video-token billing; exact final spend appears in each completed task's <code>usage.cost_usd</code>.`;
+
+      $("preRunSummary").innerHTML = `<div>• ${lineA}</div><div>• ${lineB}</div><div style="margin-top:6px;">${combined}</div>`;
+
+      const warnEl = $("preRunWarning");
+      const nonT2v = [mA, mB].filter((m) => !m.text_to_video_ready);
+      if (nonT2v.length > 0) {
+        warnEl.textContent = `Warning: ${nonT2v.map((m) => m.id).join(", ")} requires reference media / audio (not plain text-to-video). Select text-to-video models for Mode 2 live runs.`;
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+      }
+
+      updateRunButtonState();
+    }
+
+    function getSessionKey() {
+      try {
+        return (sessionStorage.getItem(SESSION_KEY_STORAGE) || "").trim();
+      } catch (_e) {
+        return "";
+      }
+    }
+
+    function isTerminalStatus(st) {
+      return ["completed", "succeeded", "failed", "cancelled", "canceled", "error"].includes((st || "").toLowerCase());
+    }
+
+    function getActiveRun() {
+      if (!state.activeRunId) return null;
+      return state.runs.find((r) => r.run_id === state.activeRunId) || null;
+    }
+
+    function hasInFlightTask(run) {
+      if (!run) return false;
+      return ["left", "right"].some((side) => {
+        const sl = run.slots[side];
+        return sl && sl.task_id && !isTerminalStatus(sl.status);
+      });
+    }
+
+    function updateRunButtonState() {
+      const mA = BY_ID[state.a];
+      const mB = BY_ID[state.b];
+      const hasKey = Boolean(getSessionKey());
+      const checked = $("confirmSpendCheck").checked;
+      const bothT2v = mA && mB && mA.text_to_video_ready && mB.text_to_video_ready;
+      const activeRun = getActiveRun();
+      const inFlight = hasInFlightTask(activeRun);
+      $("runArenaBtn").disabled = !(hasKey && checked && bothT2v && !inFlight);
+      $("pollNowBtn").classList.toggle("hidden", !inFlight);
+      $("resetArenaBtn").classList.toggle("hidden", !activeRun);
+    }
+
+    function renderAll() {
+      const modelA = BY_ID[state.a] || MODELS[0];
+      const modelB = BY_ID[state.b] || MODELS[1] || MODELS[0];
+      if (!modelA || !modelB) return;
+      renderCompareCard("a", modelA);
+      renderCompareCard("b", modelB);
+      renderDeltaStrip(modelA, modelB);
+      updatePresetHighlight();
+      updatePreRunBanner();
+      renderArenaView();
+      syncUrlParams();
+    }
+
+    // ---------- MODE 2: BYOK BLIND A/B ARENA ----------
+    function loadRuns() {
+      try {
+        const raw = localStorage.getItem(LOCAL_RUNS_STORAGE);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+
+    function saveRuns() {
+      try {
+        localStorage.setItem(LOCAL_RUNS_STORAGE, JSON.stringify(state.runs.slice(0, 20)));
+      } catch (_e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function fmtElapsed(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const m = String(Math.floor(total / 60)).padStart(2, "0");
+      const s = String(total % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function extractTaskId(resp) {
+      if (!resp || typeof resp !== "object") return null;
+      return resp.id || (resp.task && resp.task.id) || (resp.output && resp.output.task_id) || resp.task_id || null;
+    }
+
+    function extractPollInfo(resp, protocol) {
+      if (!resp || typeof resp !== "object") return { status: "unknown" };
+      const rawStatus =
+        protocol === "bailian_wan"
+          ? (resp.output && resp.output.task_status) || resp.status || "pending"
+          : resp.status || (resp.task && resp.task.status) || "pending";
+      const status = String(rawStatus).toLowerCase();
+
+      let videoUrl = null;
+      if (resp.output && resp.output.video_url) {
+        videoUrl = resp.output.video_url;
+      } else if (Array.isArray(resp.outputs) && resp.outputs.length > 0) {
+        const first = resp.outputs[0];
+        videoUrl = typeof first === "string" ? first : first && (first.url || first.video_url);
+      } else if (resp.video_url) {
+        videoUrl = resp.video_url;
+      } else if (resp.data && resp.data.video_url) {
+        videoUrl = resp.data.video_url;
+      }
+
+      const usage = resp.usage || {};
+      const actualCost = usage.cost_usd != null ? Number(usage.cost_usd) : null;
+      const compTokens = usage.completion_tokens != null ? Number(usage.completion_tokens) : null;
+      const errMsg =
+        (resp.error && (resp.error.message || resp.error.code)) ||
+        (resp.output && resp.output.message) ||
+        resp.message ||
+        null;
+
+      return { status, videoUrl, actualCost, compTokens, errMsg };
+    }
+
+    async function apiRequest(path, method, body) {
+      const key = getSessionKey();
+      if (!key) throw new Error("Missing API key in sessionStorage.");
+      const opts = {
+        method: method || "GET",
+        headers: {
+          Authorization: "Bearer " + key,
+        },
+      };
+      if (body !== undefined) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(API_BASE + path, opts);
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_e) {
+        data = { raw: await res.text().catch(() => "") };
+      }
+      if (!res.ok) {
+        const code = (data && data.error && (data.error.code || data.error.type)) || `HTTP_${res.status}`;
+        const msg = (data && data.error && data.error.message) || (data && data.message) || `Request failed with HTTP ${res.status}`;
+        const err = new Error(`[${res.status} ${code}] ${msg}`);
+        err.status = res.status;
+        err.code = code;
+        throw err;
+      }
+      return data;
+    }
+
+    async function verifySessionKey() {
+      const key = getSessionKey();
+      if (!key) {
+        $("keyStatus").textContent = "Enter and save an API key to sessionStorage first.";
+        return;
+      }
+      $("keyStatus").textContent = "Querying GET https://api.hop-base.com/v1/models ...";
+      try {
+        const data = await apiRequest("/v1/models", "GET");
+        const ids = (data.data || []).map((x) => x.id);
+        state.keyModels = new Set(ids);
+        const hasA = state.keyModels.has(state.a);
+        const hasB = state.keyModels.has(state.b);
+        $("keyStatus").innerHTML = `Key valid (<code>${ids.length}</code> models accessible). Model A (<code>${esc(state.a)}</code>): <strong>${hasA ? "Available" : "Not in key scope"}</strong> · Model B (<code>${esc(state.b)}</code>): <strong>${hasB ? "Available" : "Not in key scope"}</strong>.`;
+        showToast("Verified key via /v1/models");
+      } catch (err) {
+        $("keyStatus").innerHTML = `<span style="color:var(--red);">${esc(err.message)}</span>`;
+      }
+    }
+
+    async function startArenaRun() {
+      const modelA = BY_ID[state.a];
+      const modelB = BY_ID[state.b];
+      if (!modelA || !modelB) return;
+
+      const blind = $("blindToggle").checked;
+      const swapped = blind ? Math.random() < 0.5 : false;
+      const leftModel = swapped ? modelB : modelA;
+      const rightModel = swapped ? modelA : modelB;
+      const prompt = $("promptInput").value.trim();
+
+      const runId = "run_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      const mkSlot = (m) => {
+        const spec = resolveSpec(m, state.res, state.audio, state.sec, state.customTokens);
+        const payload = buildPayload(m, spec, prompt, state.ratio, state.audio);
+        return {
+          model_id: m.id,
+          name: m.name,
+          family: m.family,
+          protocol: m.protocol,
+          submit_endpoint: m.submit_endpoint,
+          poll_endpoint: m.poll_endpoint,
+          tier: spec.tier,
+          est_usd: spec.estUsd,
+          payload,
+          task_id: null,
+          submitted_at: Date.now(),
+          completed_at: null,
+          status: "submitting",
+          video_url: null,
+          actual_cost_usd: null,
+          completion_tokens: null,
+          error: null,
+        };
+      };
+
+      const run = {
+        run_id: runId,
+        created_at: new Date().toISOString(),
+        prompt,
+        sec: state.sec,
+        res: state.res,
+        ratio: state.ratio,
+        audio: state.audio,
+        blind,
+        revealed: !blind,
+        vote: null,
+        notes: "",
+        slots: {
+          left: mkSlot(leftModel),
+          right: mkSlot(rightModel),
+        },
+      };
+
+      state.runs.unshift(run);
+      state.activeRunId = runId;
+      $("confirmSpendCheck").checked = false;
+      saveRuns();
+      renderArenaView();
+      updateRunButtonState();
+
+      // Submit both tasks concurrently; immediately persist task_id on each response
+      await Promise.all(
+        ["left", "right"].map(async (side) => {
+          const slot = run.slots[side];
+          try {
+            const resp = await apiRequest(slot.submit_endpoint, "POST", slot.payload);
+            const tid = extractTaskId(resp);
+            if (!tid) throw new Error("API returned 200 without task_id.");
+            slot.task_id = tid;
+            slot.status = "queued";
+            slot.submitted_at = Date.now();
+          } catch (err) {
+            slot.status = "failed";
+            slot.completed_at = Date.now();
+            slot.error = err.message;
+          }
+          saveRuns();
+          renderArenaView();
+        })
+      );
+
+      updateRunButtonState();
+      ensurePolling();
+    }
+
+    async function pollActiveRun() {
+      const run = getActiveRun();
+      if (!run || !hasInFlightTask(run)) {
+        stopPolling();
+        return;
+      }
+      if (!getSessionKey()) return;
+
+      await Promise.all(
+        ["left", "right"].map(async (side) => {
+          const slot = run.slots[side];
+          if (!slot.task_id || isTerminalStatus(slot.status)) return;
+          try {
+            const pollPath = slot.poll_endpoint.replace("{task_id}", encodeURIComponent(slot.task_id));
+            const resp = await apiRequest(pollPath, "GET");
+            const info = extractPollInfo(resp, slot.protocol);
+            slot.status = info.status;
+            if (info.videoUrl) slot.video_url = info.videoUrl;
+            if (info.actualCost != null) slot.actual_cost_usd = info.actualCost;
+            if (info.compTokens != null) slot.completion_tokens = info.compTokens;
+            if (isTerminalStatus(info.status)) {
+              slot.completed_at = Date.now();
+              if ((info.status === "failed" || info.status === "cancelled" || info.status === "canceled") && info.errMsg) {
+                slot.error = info.errMsg;
+              }
+            }
+          } catch (err) {
+            // Keep task_id intact on transient error; surface message without marking lost
+            slot.last_poll_error = err.message;
+          }
+        })
+      );
+
+      saveRuns();
+      renderArenaView();
+      updateRunButtonState();
+
+      if (!hasInFlightTask(run)) {
+        stopPolling();
+        showToast("Arena run reached terminal state");
+      }
+    }
+
+    function ensurePolling() {
+      stopPolling();
+      const run = getActiveRun();
+      if (!run || !hasInFlightTask(run)) return;
+      state.tickTimer = setInterval(() => renderArenaSlotsOnly(), 1000);
+      if (getSessionKey()) {
+        state.pollTimer = setInterval(() => pollActiveRun(), 5000);
+      }
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      if (state.tickTimer) {
+        clearInterval(state.tickTimer);
+        state.tickTimer = null;
+      }
+    }
+
+    function statusBadgeHtml(status) {
+      const s = (status || "idle").toLowerCase();
+      if (s === "completed" || s === "succeeded") return `<span class="badge badge-green">${esc(s)}</span>`;
+      if (s === "failed" || s === "cancelled" || s === "canceled") return `<span class="badge badge-err">${esc(s)}</span>`;
+      if (s === "submitting" || s === "queued" || s === "pending" || s === "processing" || s === "running") {
+        return `<span class="badge badge-warn">${esc(s)}…</span>`;
+      }
+      return `<span class="badge badge-muted">${esc(s)}</span>`;
+    }
+
+    function renderArenaSlot(side, run) {
+      const el = $(side === "left" ? "arenaSlotLeft" : "arenaSlotRight");
+      const label = side === "left" ? "Candidate A" : "Candidate B";
+
+      if (!run) {
+        const previewModel = BY_ID[side === "left" ? state.a : state.b];
+        const blind = $("blindToggle").checked;
+        el.innerHTML = `
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">${blind ? label + " (Hidden until revealed)" : label + ": " + esc(previewModel ? previewModel.name : "")}</h3>
+              <div class="card-id">${blind ? "Blind placement randomizes Left/Right on launch" : "<code>" + esc(previewModel ? previewModel.id : "") + "</code>"}</div>
+            </div>
+            <span class="badge badge-muted">Idle</span>
+          </div>
+          <div class="video-stage">
+            <div style="color:var(--text-muted);font-size:0.86rem;">No real video generated yet.</div>
+            <div class="mono-sub">Enter a HopBase session key above, confirm pre-run cost, and click Run.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const slot = run.slots[side];
+      const showIdentity = !run.blind || run.revealed;
+      const elapsedMs = (slot.completed_at || Date.now()) - (slot.submitted_at || Date.now());
+      const elapsedStr = fmtElapsed(elapsedMs);
+
+      let stageHtml = "";
+      if (slot.video_url) {
+        stageHtml = `
+          <video controls playsinline preload="metadata" src="${esc(slot.video_url)}"></video>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <a class="btn-mini" href="${esc(slot.video_url)}" target="_blank" rel="noopener">Open / Download Video (24h expiry)</a>
+          </div>
+        `;
+      } else if (slot.error) {
+        stageHtml = `<div class="notice-box err" style="width:100%;text-align:left;"><strong>Task failed:</strong> ${esc(slot.error)}</div>`;
+      } else if (slot.task_id) {
+        stageHtml = `
+          <div style="font-weight:600;color:var(--amber);">Polling async task… (${elapsedStr})</div>
+          <div class="mono-sub"><code>task_id: ${esc(slot.task_id)}</code></div>
+          <div class="mono-sub">Saved in localStorage — safe to refresh without re-billing.</div>
+          ${slot.last_poll_error ? `<div class="notice-box warn" style="width:100%;">${esc(slot.last_poll_error)}</div>` : ""}
+        `;
+      } else {
+        stageHtml = `<div style="color:var(--text-muted);">Submitting async task to api.hop-base.com…</div>`;
+      }
+
+      el.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">${showIdentity ? `${label}: ${esc(slot.name)}` : `${label} (Blind)`}</h3>
+            <div class="card-id">${showIdentity ? `<code>${esc(slot.model_id)}</code> · ${esc(slot.family)}` : `Identity hidden until you click Reveal`}</div>
+          </div>
+          ${statusBadgeHtml(slot.status)}
+        </div>
+        <div class="video-stage">${stageHtml}</div>
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Elapsed Time</div>
+            <div class="metric-val">${elapsedStr}</div>
+            <div class="metric-sub">${slot.task_id ? `ID: <code>${esc(slot.task_id.slice(0, 18))}${slot.task_id.length > 18 ? "…" : ""}</code>` : "No task_id yet"}</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">${showIdentity ? "Actual / Est. Cost" : "Billing (Hidden in Blind)"}</div>
+            <div class="metric-val">${showIdentity ? (slot.actual_cost_usd != null ? esc(fmtUsd(slot.actual_cost_usd)) + " actual" : (slot.est_usd != null ? esc(fmtUsd(slot.est_usd)) + " est." : "Pending")) : "Hidden"}</div>
+            <div class="metric-sub">${showIdentity ? (slot.completion_tokens != null ? `${slot.completion_tokens.toLocaleString()} video tok` : `Tier: ${esc(slot.tier)}`) : "Revealed with model ID"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArenaSlotsOnly() {
+      const run = getActiveRun();
+      renderArenaSlot("left", run);
+      renderArenaSlot("right", run);
+    }
+
+    function buildMarkdownScorecard(run) {
+      if (!run) return "";
+      const L = run.slots.left;
+      const R = run.slots.right;
+      const showId = !run.blind || run.revealed;
+      const nameL = showId ? `${L.name} (\`${L.model_id}\`)` : "Candidate A (Unrevealed)";
+      const nameR = showId ? `${R.name} (\`${R.model_id}\`)` : "Candidate B (Unrevealed)";
+      const elL = L.completed_at ? fmtElapsed(L.completed_at - L.submitted_at) : "In progress";
+      const elR = R.completed_at ? fmtElapsed(R.completed_at - R.submitted_at) : "In progress";
+      const costL = L.actual_cost_usd != null ? fmtUsd(L.actual_cost_usd) + " (actual)" : (L.est_usd != null ? fmtUsd(L.est_usd) + " (list est.)" : "N/A");
+      const costR = R.actual_cost_usd != null ? fmtUsd(R.actual_cost_usd) + " (actual)" : (R.est_usd != null ? fmtUsd(R.est_usd) + " (list est.)" : "N/A");
+
+      const voteLabel = {
+        left: `Candidate A (${nameL})`,
+        right: `Candidate B (${nameR})`,
+        tie: "Tie",
+        both_failed: "Both Failed",
+      }[run.vote] || "Not voted";
+
+      return [
+        `# Video API Arena Scorecard`,
+        ``,
+        `- **Date (UTC):** ${run.created_at}`,
+        `- **Prompt:** ${run.prompt}`,
+        `- **Settings:** ${run.sec}s · ${run.res} · ${run.ratio} · Audio: ${run.audio ? "On" : "Off"} · Blind Mode: ${run.blind ? "Yes" : "No"}`,
+        `- **Winner:** ${voteLabel}`,
+        run.notes ? `- **Notes:** ${run.notes}` : null,
+        ``,
+        `| Slot | Model | Status | Elapsed | Cost (USD) | Task ID |`,
+        `| --- | --- | --- | --- | --- | --- |`,
+        `| Candidate A | ${nameL} | ${L.status} | ${elL} | ${showId ? costL : "Hidden"} | \`${L.task_id || "-"}\` |`,
+        `| Candidate B | ${nameR} | ${R.status} | ${elR} | ${showId ? costR : "Hidden"} | \`${R.task_id || "-"}\` |`,
+        ``,
+        `_Generated locally with [Video API Arena](https://detongz.github.io/video-api-arena/) (official HopBase list rates, zero fabricated benchmarks)._`,
+      ]
+        .filter((x) => x !== null)
+        .join("\n");
+    }
+
+    function renderArenaView() {
+      const run = getActiveRun();
+      renderArenaSlotsOnly();
+
+      const rb = $("resumeBanner");
+      if (run && hasInFlightTask(run)) {
+        const hasKey = Boolean(getSessionKey());
+        rb.innerHTML = hasKey
+          ? `<strong>Resuming active async run from <code>localStorage</code></strong> — polling existing <code>task_id</code>(s) every 5s. Zero duplicate billable calls will be submitted.`
+          : `<strong>Active async run found in <code>localStorage</code></strong> — re-enter your HopBase API key in <code>sessionStorage</code> above and click <strong>Save to Session</strong> to resume polling existing <code>task_id</code>(s) without re-billing.`;
+        rb.classList.remove("hidden");
+      } else {
+        rb.classList.add("hidden");
+      }
+
+      // Vote & Reveal UI
+      const revealBadge = $("revealBadge");
+      if (!run) {
+        revealBadge.textContent = "Waiting for run";
+        revealBadge.className = "badge badge-muted";
+      } else if (!run.blind || run.revealed) {
+        revealBadge.textContent = "Identities Revealed";
+        revealBadge.className = "badge badge-green";
+      } else {
+        revealBadge.textContent = "Blind Mode Active";
+        revealBadge.className = "badge badge-warn";
+      }
+
+      document.querySelectorAll(".vote-btn").forEach((btn) => {
+        btn.disabled = !run;
+        btn.classList.toggle("selected", Boolean(run && run.vote === btn.dataset.vote));
+      });
+      $("evalNotes").value = run ? run.notes || "" : "";
+      $("evalNotes").disabled = !run;
+      $("revealBtn").disabled = !run || !run.blind || run.revealed;
+      $("copyScorecardBtn").disabled = !run;
+      $("downloadScorecardBtn").disabled = !run;
+
+      // Render history list
+      const hList = $("historyList");
+      if (!state.runs.length) {
+        hList.innerHTML = `<div class="mono-sub">No local runs recorded yet.</div>`;
+      } else {
+        hList.innerHTML = state.runs
+          .map((r) => {
+            const active = r.run_id === state.activeRunId;
+            const inFlight = hasInFlightTask(r);
+            const title =
+              !r.blind || r.revealed
+                ? `${r.slots.left.model_id} vs ${r.slots.right.model_id}`
+                : `Blind Matchup (${r.sec}s · ${r.res})`;
+            return `
+              <div class="history-item">
+                <div>
+                  <strong>${esc(title)}</strong> ${inFlight ? '<span class="badge badge-warn">In-Flight</span>' : '<span class="badge badge-muted">Recorded</span>'}
+                  <div class="mono-sub">${esc(r.created_at.slice(0, 19).replace("T", " "))} UTC · "${esc(r.prompt.slice(0, 64))}${r.prompt.length > 64 ? "…" : ""}"</div>
+                </div>
+                <button type="button" class="btn-mini" data-open-run="${esc(r.run_id)}">${active ? "Viewing" : "Load Run"}</button>
+              </div>
+            `;
+          })
+          .join("");
+        hList.querySelectorAll("[data-open-run]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.activeRunId = b.dataset.openRun;
+            renderArenaView();
+            updateRunButtonState();
+            ensurePolling();
+          });
+        });
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode === "arena" ? "arena" : "compare";
+      const isCompare = state.mode === "compare";
+      $("modeCompare").classList.toggle("hidden", !isCompare);
+      $("modeArena").classList.toggle("hidden", isCompare);
+      $("tabCompare").classList.toggle("active", isCompare);
+      $("tabCompare").setAttribute("aria-selected", String(isCompare));
+      $("tabArena").classList.toggle("active", !isCompare);
+      $("tabArena").setAttribute("aria-selected", String(!isCompare));
+      syncUrlParams();
+    }
+
+    // Catalog table filtering (progressive enhancement over static pre-rendered HTML)
+    function filterCatalog() {
+      const q = ($("catalogSearch").value || "").trim().toLowerCase();
+      const fam = $("catalogFamily").value;
+      const unit = $("catalogUnit").value;
+      document.querySelectorAll("#static-catalog-tbody tr").forEach((tr) => {
+        const matchQ = !q || (tr.dataset.search || "").includes(q);
+        const matchFam = !fam || tr.dataset.family === fam;
+        const matchUnit = !unit || tr.dataset.unit === unit;
+        tr.style.display = matchQ && matchFam && matchUnit ? "" : "none";
+      });
+    }
+
+    function initFromUrl() {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("a") && BY_ID[p.get("a")]) state.a = p.get("a");
+      if (p.get("b") && BY_ID[p.get("b")]) state.b = p.get("b");
+      const sec = Number(p.get("sec"));
+      if ([5, 10, 15].includes(sec)) state.sec = sec;
+      const res = (p.get("res") || "").toLowerCase();
+      if (["720p", "1080p"].includes(res)) state.res = res;
+      const ratio = p.get("ratio");
+      if (["16:9", "9:16", "1:1"].includes(ratio)) state.ratio = ratio;
+      if (p.get("audio") === "1") state.audio = true;
+      if (p.get("mode") === "arena") state.mode = "arena";
+    }
+
+    function bindEvents() {
+      $("tabCompare").addEventListener("click", () => setMode("compare"));
+      $("tabArena").addEventListener("click", () => setMode("arena"));
+
+      $("modelA").addEventListener("change", (e) => {
+        state.a = e.target.value;
+        renderAll();
+      });
+      $("modelB").addEventListener("change", (e) => {
+        state.b = e.target.value;
+        renderAll();
+      });
+      $("swapBtn").addEventListener("click", () => {
+        const tmp = state.a;
+        state.a = state.b;
+        state.b = tmp;
+        $("modelA").value = state.a;
+        $("modelB").value = state.b;
+        renderAll();
+      });
+      $("promptInput").addEventListener("input", () => renderAll());
+      $("ratioSelect").addEventListener("change", (e) => {
+        state.ratio = e.target.value;
+        renderAll();
+      });
+      $("customTokens").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        state.customTokens = v > 0 ? v : null;
+        renderAll();
+      });
+
+      $("secGroup").querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.sec = Number(btn.dataset.sec);
+          $("secGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderAll();
+        });
+      });
+      $("resGroup").querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.res = btn.dataset.res;
+          $("resGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderAll();
+        });
+      });
+      $("audioGroup").querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.audio = btn.dataset.audio === "1";
+          $("audioGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (BY_ID[btn.dataset.a]) state.a = btn.dataset.a;
+          if (BY_ID[btn.dataset.b]) state.b = btn.dataset.b;
+          if (btn.dataset.sec) state.sec = Number(btn.dataset.sec);
+          if (btn.dataset.res) state.res = btn.dataset.res;
+          $("modelA").value = state.a;
+          $("modelB").value = state.b;
+          syncSegmentUI();
+          renderAll();
+        });
+      });
+
+      $("copyShareBtn").addEventListener("click", () => {
+        syncUrlParams();
+        copyText(window.location.href, "Shareable matchup link copied");
+      });
+
+      // Catalog load buttons & filters
+      $("catalogSearch").addEventListener("input", filterCatalog);
+      $("catalogFamily").addEventListener("change", filterCatalog);
+      $("catalogUnit").addEventListener("change", filterCatalog);
+      document.querySelectorAll("[data-load-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slot = btn.dataset.loadSlot;
+          const id = btn.dataset.id;
+          if (!BY_ID[id]) return;
+          if (slot === "a") {
+            state.a = id;
+            $("modelA").value = id;
+          } else {
+            state.b = id;
+            $("modelB").value = id;
+          }
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast(`Loaded ${id} into Model ${slot.toUpperCase()}`);
+        });
+      });
+
+      // Mode 2 key & run controls
+      $("saveKeyBtn").addEventListener("click", () => {
+        const val = $("apiKeyInput").value.trim();
+        if (!val) {
+          showToast("Paste an API key first");
+          return;
+        }
+        sessionStorage.setItem(SESSION_KEY_STORAGE, val);
+        $("apiKeyInput").value = "";
+        $("keyStatus").textContent = `Key saved in sessionStorage (${val.slice(0, 6)}…${val.slice(-4)}). Cleared automatically when tab closes.`;
+        updateRunButtonState();
+        renderArenaView();
+        ensurePolling();
+        pollActiveRun();
+        showToast("API key stored in sessionStorage");
+      });
+      $("clearKeyBtn").addEventListener("click", () => {
+        sessionStorage.removeItem(SESSION_KEY_STORAGE);
+        $("apiKeyInput").value = "";
+        $("keyStatus").textContent = "Session key cleared from sessionStorage.";
+        updateRunButtonState();
+        stopPolling();
+        showToast("Session key cleared");
+      });
+      $("verifyKeyBtn").addEventListener("click", verifySessionKey);
+      $("confirmSpendCheck").addEventListener("change", updateRunButtonState);
+      $("blindToggle").addEventListener("change", () => renderArenaView());
+      $("runArenaBtn").addEventListener("click", startArenaRun);
+      $("pollNowBtn").addEventListener("click", pollActiveRun);
+      $("resetArenaBtn").addEventListener("click", () => {
+        const run = getActiveRun();
+        if (run && hasInFlightTask(run)) {
+          if (!window.confirm("This run still has an active task_id in localStorage. Detach view to start a new matchup? (The existing run stays in Local Run History.)")) {
+            return;
+          }
+        }
+        stopPolling();
+        state.activeRunId = null;
+        renderArenaView();
+        updateRunButtonState();
+      });
+
+      document.querySelectorAll(".vote-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const run = getActiveRun();
+          if (!run) return;
+          run.vote = btn.dataset.vote;
+          saveRuns();
+          renderArenaView();
+        });
+      });
+      $("evalNotes").addEventListener("input", (e) => {
+        const run = getActiveRun();
+        if (!run) return;
+        run.notes = e.target.value;
+        saveRuns();
+      });
+      $("revealBtn").addEventListener("click", () => {
+        const run = getActiveRun();
+        if (!run) return;
+        run.revealed = true;
+        saveRuns();
+        renderArenaView();
+        showToast("Model identities revealed");
+      });
+      $("copyScorecardBtn").addEventListener("click", () => {
+        const run = getActiveRun();
+        if (!run) return;
+        copyText(buildMarkdownScorecard(run), "Markdown scorecard copied");
+      });
+      $("downloadScorecardBtn").addEventListener("click", () => {
+        const run = getActiveRun();
+        if (!run) return;
+        const md = buildMarkdownScorecard(run);
+        const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `video-api-arena-${run.run_id}.md`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("Downloaded Markdown scorecard");
+      });
+      $("clearHistoryBtn").addEventListener("click", () => {
+        state.runs = state.runs.filter((r) => hasInFlightTask(r));
+        if (state.activeRunId && !state.runs.some((r) => r.run_id === state.activeRunId)) {
+          state.activeRunId = state.runs[0] ? state.runs[0].run_id : null;
+        }
+        saveRuns();
+        renderArenaView();
+        updateRunButtonState();
+        showToast("Cleared completed local history");
+      });
+    }
+
+    function syncSegmentUI() {
+      $("secGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.sec) === state.sec));
+      $("resGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.res === state.res));
+      $("audioGroup").querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", (b.dataset.audio === "1") === state.audio));
+      $("ratioSelect").value = state.ratio;
+    }
+
+    function init() {
+      initFromUrl();
+      populateModelSelects();
+      syncSegmentUI();
+
+      // Restore existing session key status (without showing plaintext key)
+      const existingKey = getSessionKey();
+      if (existingKey) {
+        $("keyStatus").textContent = `Active session key loaded from sessionStorage (${existingKey.slice(0, 6)}…${existingKey.slice(-4)}).`;
+      }
+
+      // Restore localStorage runs & resume any in-flight tasks without re-submitting!
+      state.runs = loadRuns();
+      const inFlightRun = state.runs.find((r) => hasInFlightTask(r));
+      if (inFlightRun) {
+        state.activeRunId = inFlightRun.run_id;
+        state.mode = "arena";
+      } else if (state.runs.length > 0 && state.mode === "arena") {
+        state.activeRunId = state.runs[0].run_id;
+      }
+
+      bindEvents();
+      setMode(state.mode);
+      renderAll();
+
+      if (inFlightRun) {
+        ensurePolling();
+        if (existingKey) pollActiveRun();
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
