@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "fetched_at": "2026-12-18T06:50:50Z",
+  "fetched_at": "2026-12-21T05:14:55Z",
   "source_url": "https://api.hop-base.com/api/v1/models/pricing",
   "llms_txt_url": "https://hop-base.com/llms.txt",
   "llms_txt_verified_at": "2026-12-17",
