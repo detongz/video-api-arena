@@ -125,5 +125,5 @@ All 38 models are pre-rendered in static HTML inside `index.html` so search engi
 
 - Official live pricing API: `https://api.hop-base.com/api/v1/models/pricing` ([pricing page](https://hop-base.com/pricing), snapshot `2026-12-21`)
 - Verified API contract: `https://hop-base.com/llms.txt` (`2026-12-17`)
-- Partner / referral link (disclosed): https://hop-base.com/?inv=d8cb8ays (maintainers may receive referral credit if you sign up via this link; official pricing is always public at https://hop-base.com/pricing).
+- Partner / referral link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays (maintainers may receive referral credit if you sign up via this link; official pricing is always public at https://hop-base.com/pricing).
 - License: [MIT](LICENSE)
