@@ -1487,7 +1487,8 @@
         <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a>).
         Async API endpoints and request shapes are verified against <a href="https://hop-base.com/llms.txt" target="_blank" rel="noopener">hop-base.com/llms.txt</a> (2026-12-17).
         This tool contains <strong>zero fabricated latency benchmarks or synthetic video samples</strong>.
-        If you sign up for HopBase via our disclosed partner referral link (<a href="https://api.hop-base.com/login?inv=d8cb8ays" target="_blank" rel="noopener">api.hop-base.com/login?inv=d8cb8ays</a>), the maintainer may receive referral credit; you can always inspect pricing directly at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a>.
+        If you sign up for HopBase via our disclosed partner referral link (<a href="https://api.hop-base.com/login?inv=d8cb8ays" target="_blank" rel="noopener">api.hop-base.com/login?inv=d8cb8ays</a>), the maintainer may earn a referral commission or credit at no extra cost to you; you can always inspect pricing directly at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a> or sign in without a referral code at <a href="https://api.hop-base.com/login" target="_blank" rel="noopener">api.hop-base.com/login</a>.
+        Cost estimates and BYOK runs count generation charges only and exclude account deposits and card fees: in a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 in credit; amounts and other payment methods vary by account — check the <a href="https://api.hop-base.com/plugins/payment-epay/recharge" target="_blank" rel="noopener">live top-up page</a> before paying).
         Released under the MIT License.
       </div>
     </div>
@@ -1796,7 +1797,7 @@
 
     function buildPython(model, payload) {
       const isWan = model.protocol === "bailian_wan";
-      const pyBody = JSON.stringify(payload, null, 2);
+      const pyBody = "json.loads(" + JSON.stringify(JSON.stringify(payload)) + ")";
       return [
         `import json, os, time, urllib.request`,
         ``,
