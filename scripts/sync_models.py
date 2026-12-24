@@ -37,6 +37,153 @@ DEFAULT_HTML = REPO_ROOT / "index.html"
 
 RES_ORDER = ["480p", "720p", "768p", "1080p", "2k", "4k"]
 
+SPOTLIGHT_NON_VIDEO_IDS = (
+    "gpt-image-2.6-flare",
+    "gpt-image-2.6-sunburst",
+    "gemini-nano-banana-3",
+    "deepseek-v4.1-flash-1017-sg",
+)
+
+
+def spotlight_meta(mid):
+    if mid in ("gpt-image-2.6-flare", "gpt-image-2.6-sunburst"):
+        flavor = "Flare (speed-focused)" if mid.endswith("flare") else "Sunburst (quality/fidelity-focused)"
+        return {
+            "protocol": "openai_image",
+            "family_label": "OpenAI GPT Image 2.6",
+            "submit_endpoint": "/v1/images/generations",
+            "poll_endpoint": "/v1/images/tasks?task_id={task_id}",
+            "alt_endpoints": ["/v1/images/edits (editing with image; optional markup on 2.6)"],
+            "async_supported": True,
+            "key_group": "GPT Image (all models)",
+            "highlights": [
+                flavor + "; official list price same as 2.5.",
+                "size: 'auto' or WIDTHxHEIGHT (sides multiple of 16, <=3840, ratio <=3:1, 655360-8294400 px); 1K/2K/4K shorthands rejected with 400.",
+                "quality: auto/low/medium/high/xhigh/max; complexity (2.6 only): low/medium/high (default high).",
+                "Always returns b64_json (omit response_format); svg requires n=1; gif supports frame_count/frame_duration_ms.",
+                "Sync non-streaming response carries usage.cost_usd; async via 'Prefer: respond-async' header -> GET /v1/images/tasks?task_id=... terminal usage.cost_usd.",
+            ],
+        }
+    if mid == "gemini-nano-banana-3":
+        return {
+            "protocol": "gemini_image",
+            "family_label": "Google Gemini Image (Nano Banana)",
+            "submit_endpoint": "/v1/images/generations",
+            "poll_endpoint": "/v1/images/tasks?task_id={task_id}",
+            "alt_endpoints": ["/v1/images/edits (Gemini Value (AI Studio) group only; Enterprise group returns 404 — pass image/images on generations)"],
+            "async_supported": True,
+            "key_group": "Gemini Value (AI Studio) or Gemini Official Direct (Enterprise)",
+            "highlights": [
+                "OpenAI Images-compatible endpoint (/v1/images/generations) — do NOT send Gemini generateContent payloads here.",
+                "size / image_size: 1K / 2K / 4K documented on model card; pricing feed also lists 8k reference rate (general Gemini docs cap n<=1 at 8K).",
+                "Billing differs by group: Gemini Value bills per image delivered and supports /v1/images/edits; Gemini Official Direct (Enterprise) bills by token and returns 404 on /v1/images/edits.",
+                "No mask, no background='transparent', no stream=true; n capped per tier (1K<=10, 2K<=5, 4K<=2).",
+                "Reconcile actual charge via usage.cost_usd (sync body / async terminal task), never pre-run estimates alone.",
+            ],
+        }
+    return {
+        "protocol": "deepseek_chat",
+        "family_label": "DeepSeek V4.1 Flash (Singapore)",
+        "submit_endpoint": "/v1/chat/completions",
+        "poll_endpoint": "",
+        "alt_endpoints": ["/v1/responses", "/v1/messages (Anthropic Messages; base URL has no /v1)"],
+        "async_supported": False,
+        "key_group": "DeepSeek Singapore Data Center",
+        "highlights": [
+            "Served from Singapore data center; '-sg' suffix is part of the exact model ID — never strip or add it.",
+            "Requires DeepSeek Singapore Data Center group on the key (DeepSeek China Data Center group alone returns 404 model_not_found).",
+            "1M context, up to 393,216 max output tokens; streaming, tool calling, reasoning_content, automatic prefix caching.",
+            "Peak list rates shown; off-peak 50% (Mon-Fri outside 09:00-12:00 & 14:00-18:00 UTC+8, plus all weekend). Group's own rate applies on top (see console).",
+            "Non-streaming responses carry usage.cost_usd and X-HopBase-Cost-USD header; streaming SSE omits cost fields — reconcile via console Usage CSV export.",
+        ],
+    }
+
+
+def normalize_spotlight_models(raw):
+    found = {}
+    for group in raw.get("data", []) if isinstance(raw, dict) else []:
+        platform = group.get("platform", "")
+        for m in group.get("models", []):
+            mid = m.get("id")
+            if mid not in SPOTLIGHT_NON_VIDEO_IDS:
+                continue
+            # Prefer the openai-platform pricing entry (OpenAI-compatible endpoints) when listed twice
+            if mid in found and found[mid]["_platform"] == "openai":
+                continue
+            meta = spotlight_meta(mid)
+            entry = {
+                "id": mid,
+                "name": m.get("name") or mid,
+                "platform": platform,
+                "category": m.get("category") or "",
+                "vendor": m.get("vendor") or platform,
+                "context_window": m.get("context_window"),
+                "price_unit": m.get("price_unit") or "token",
+                "input": m.get("input"),
+                "cached_input": m.get("cached_input"),
+                "output": m.get("output"),
+                "image_tiers": dict(sorted((m.get("image") or {}).items())) or None,
+                "protocol": meta["protocol"],
+                "family_label": meta["family_label"],
+                "submit_endpoint": meta["submit_endpoint"],
+                "poll_endpoint": meta["poll_endpoint"],
+                "alt_endpoints": meta["alt_endpoints"],
+                "async_supported": meta["async_supported"],
+                "key_group": meta["key_group"],
+                "highlights": meta["highlights"],
+                "off_peak": None,
+            }
+            if mid == "deepseek-v4.1-flash-1017-sg":
+                entry["off_peak"] = {
+                    "input": m.get("input") * 0.5 if m.get("input") is not None else None,
+                    "cached_input": m.get("cached_input") * 0.5 if m.get("cached_input") is not None else None,
+                    "output": m.get("output") * 0.5 if m.get("output") is not None else None,
+                    "schedule": "Mon-Fri outside 09:00-12:00 and 14:00-18:00 UTC+8, plus all weekend hours (50% of peak list rate)",
+                }
+            entry["_platform"] = platform
+            found[mid] = entry
+
+    ordered = []
+    for mid in SPOTLIGHT_NON_VIDEO_IDS:
+        if mid in found:
+            item = found[mid]
+            item.pop("_platform", None)
+            ordered.append(item)
+    return ordered
+
+
+def build_availability_notes(raw, date_only):
+    all_ids = []
+    all_names = []
+    for group in raw.get("data", []) if isinstance(raw, dict) else []:
+        for m in group.get("models", []):
+            all_ids.append((m.get("id") or "").lower())
+            all_names.append((m.get("name") or "").lower())
+
+    seedance26_present = any(
+        ("seedance-2-6" in i or "seedance-2.6" in i) for i in all_ids
+    ) or any("seedance 2.6" in n for n in all_names)
+    veo_present = any("veo" in i for i in all_ids)
+
+    notes = []
+    if not seedance26_present:
+        notes.append(
+            {
+                "label": "Seedance 2.6",
+                "status": "not_listed_on_hopbase",
+                "detail": "HopBase does NOT currently list Seedance 2.6 in its live pricing catalog or llms.txt video matrix as of {}. Latest ByteDance video on HopBase is Seedance 2.5 (dreamina-seedance-2-5-260628, doubao-seedance-2-5-260628-a, and 2.5 Flash). Never guess seedance-2-6-* IDs — check GET /v1/models.".format(date_only),
+            }
+        )
+    if not veo_present:
+        notes.append(
+            {
+                "label": "Google Veo",
+                "status": "not_listed_on_hopbase",
+                "detail": "HopBase does NOT currently list Google Veo (no veo-* model IDs) in its live pricing catalog as of {}. Never guess veo-* model IDs or endpoints — discover available models via GET /v1/models.".format(date_only),
+            }
+        )
+    return notes
+
 
 def fetch_raw_pricing(url=PRICING_URL, timeout=30):
     req = urllib.request.Request(
@@ -188,7 +335,17 @@ def classify_model(platform, m):
             protocol = "kling_motion_control"
             t2v_ready = False
             notes = "Motion control: requires 1 character image + 1 motion video (complete human upper body). Do not pass duration (follows motion video)."
-        elif mid in ("kling-v4", "kling-v4-flash"):
+        elif mid == "kling-v4-5-preview":
+            protocol = "kling"
+            duration_min = 3
+            duration_max = 45
+            notes = "Kling 4.5 Preview: 3-45s (default 5s), 480p draft / 1080p (default; no 720p tier), always outputs sound (audio flag does not change price). T2V + first/last-frame I2V only (no shots/reference video). Per-second list billing; reconcile actual charge via usage.cost_usd."
+        elif mid == "kling-v4":
+            protocol = "kling"
+            duration_min = 3
+            duration_max = 30
+            notes = "Kling 4.0: 3-30s, 720p/1080p, always outputs sound (audio flag does not change price). T2V + first-frame I2V only. Via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}; reconcile actual charge via usage.cost_usd."
+        elif mid == "kling-v4-flash":
             protocol = "kling"
             duration_max = 15
             notes = f"{m['name']} via POST /v1/video/generate -> GET /v1/video/tasks/{{task_id}}. Per-second list pricing; 24h signed output URLs."
@@ -256,15 +413,31 @@ def normalize_video_catalog(raw):
     }
     models.sort(key=lambda x: (family_rank.get(x["family"], 99), x["id"].lower()))
 
+    tz_cn = datetime.timezone(datetime.timedelta(hours=8))
+    fetched_at = datetime.datetime.now(tz_cn).isoformat(timespec="seconds")
+    date_only = fetched_at[:10]
+    related_models = normalize_spotlight_models(raw)
     return {
         "schema_version": 1,
-        "fetched_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fetched_at": fetched_at,
         "source_url": PRICING_URL,
         "llms_txt_url": "https://hop-base.com/llms.txt",
         "llms_txt_verified_at": LLMS_TXT_VERIFIED_AT,
         "api_base": API_BASE,
         "model_count": len(models),
         "models": models,
+        "related_model_count": len(related_models),
+        "related_models": related_models,
+        "unavailable_models": build_availability_notes(raw, date_only),
+        "gateway_facts": {
+            "verified_on": date_only,
+            "claude_code_base_url": "https://api.hop-base.com",
+            "claude_code_no_v1": True,
+            "hk_sg_no_vpn_claude_code": "Live-tested from Hong Kong / Singapore (HK/SG) on 2026-12-25: Claude Code connects directly to https://api.hop-base.com (root URL, NO /v1 suffix) without VPN.",
+            "free_preflight": "GET https://api.hop-base.com/v1/models costs $0 (read-only model discovery; never creates tasks or consumes generation tokens). Unauthenticated calls return 401 missing_api_key.",
+            "cost_reconciliation": "Reconcile actual spend with usage.cost_usd (USD deducted; usage.cost in CNY). Present on non-streaming chat/image/Anthropic responses (also X-HopBase-Cost-USD header) and terminal async task queries only (absent while running). Streaming SSE omits cost fields — use console Usage CSV (official cost x discount / exchange rate = charged amount).",
+            "unavailable_honesty": "HopBase does not list Seedance 2.6 or Google Veo in the 2026-12-25 live pricing catalog.",
+        },
     }
 
 
@@ -307,6 +480,74 @@ def render_static_catalog_rows(catalog):
         )
         rows.append(row)
     return "\n".join(rows)
+
+
+def fmt_usd_per_m(val):
+    if val is None:
+        return "—"
+    if val >= 1:
+        return f"${val:g}"
+    if val >= 0.01:
+        return f"${val:.4f}".rstrip("0").rstrip(".")
+    return f"${val:.6f}".rstrip("0").rstrip(".")
+
+
+def render_spotlight_rows(catalog):
+    rows = []
+    for m in catalog.get("related_models", []):
+        mid = html.escape(m["id"])
+        name = html.escape(m["name"])
+        cat = html.escape(m["category"])
+        if m["category"] == "image":
+            price_bits = [
+                f"in {fmt_usd_per_m(m['input'])}/1M tok",
+                f"cached {fmt_usd_per_m(m['cached_input'])}",
+                f"out {fmt_usd_per_m(m['output'])}/1M tok",
+            ]
+            if m.get("image_tiers"):
+                price_bits.append(
+                    "ref/img "
+                    + ", ".join(f"{k} ${v:g}" for k, v in m["image_tiers"].items())
+                )
+            price_html = "; ".join(html.escape(x) for x in price_bits)
+            unit_label = "Image (per 1M tokens; ref tiers where listed)"
+        else:
+            price_html = (
+                f"Peak: in {fmt_usd_per_m(m['input'])} / cached {fmt_usd_per_m(m['cached_input'])} / "
+                f"out {fmt_usd_per_m(m['output'])} per 1M tok; off-peak 50%: in {fmt_usd_per_m(m['off_peak']['input'])} / "
+                f"out {fmt_usd_per_m(m['off_peak']['output'])} (Mon–Fri outside 09:00–12:00 &amp; 14:00–18:00 UTC+8, all weekend)"
+            )
+            unit_label = "Chat LLM (per 1M tokens, peak/off-peak)"
+        ep_html = f"<code>POST {html.escape(m['submit_endpoint'])}</code>"
+        if m.get("async_supported"):
+            ep_html += f"<div class='mono-sub'><code>GET {html.escape(m['poll_endpoint'])}</code></div>"
+        else:
+            ep_html += "<div class='mono-sub'>Also: <code>/v1/responses</code> · <code>/v1/messages</code> (no <code>/v1</code> base)</div>"
+        group_html = html.escape(m["key_group"])
+        notes_html = "<br>".join(html.escape(h) for h in m["highlights"][:2])
+        rows.append(
+            f'          <tr data-spotlight-id="{mid}">\n'
+            f'            <td class="col-model"><strong>{name}</strong> <span class="badge badge-muted">{cat}</span><div class="mono-sub"><code>{mid}</code></div></td>\n'
+            f'            <td><span class="unit-tag">{unit_label}</span><div class="mono-sub">{price_html}</div><div class="mono-sub">Key group: {group_html}</div></td>\n'
+            f'            <td class="col-ep">{ep_html}<div class="mono-sub" style="margin-top:4px;">{notes_html}</div></td>\n'
+            f'            <td class="col-act"><button type="button" class="btn-mini" data-show-spotlight="{mid}">View Payload &amp; Cost</button></td>\n'
+            f'          </tr>'
+        )
+    return "\n".join(rows)
+
+
+def render_availability_html(catalog):
+    items = catalog.get("unavailable_models", [])
+    if not items:
+        return '<div class="notice-box info"><strong>Live catalog check:</strong> previously flagged models now appear in the live pricing feed; still confirm scope via <code>GET /v1/models</code>.</div>'
+    lis = "".join(
+        f"<li><strong>{html.escape(x['label'])} — NOT available on HopBase right now:</strong> {html.escape(x['detail'])}</li>"
+        for x in items
+    )
+    return (
+        f'<strong>Availability honesty check ({html.escape(catalog["fetched_at"][:10])} live pricing API):</strong>'
+        f"<ul style=\"margin:6px 0 0 18px;padding:0;\">{lis}</ul>"
+    )
 
 
 def update_index_html(html_path, catalog):
@@ -355,9 +596,33 @@ def update_index_html(html_path, catalog):
         flags=re.DOTALL,
     )
 
-    if n_json != 1 or n_rows != 1:
+    related_block = (
+        "<!-- SYNC:RELATED_ROWS_START -->\n"
+        f"{render_spotlight_rows(catalog)}\n"
+        "          <!-- SYNC:RELATED_ROWS_END -->"
+    )
+    content, n_rel = re.subn(
+        r"<!-- SYNC:RELATED_ROWS_START -->.*?<!-- SYNC:RELATED_ROWS_END -->",
+        lambda _m: related_block,
+        content,
+        flags=re.DOTALL,
+    )
+
+    avail_block = (
+        "<!-- SYNC:AVAILABILITY_START -->"
+        f"{render_availability_html(catalog)}"
+        "<!-- SYNC:AVAILABILITY_END -->"
+    )
+    content, n_avail = re.subn(
+        r"<!-- SYNC:AVAILABILITY_START -->.*?<!-- SYNC:AVAILABILITY_END -->",
+        lambda _m: avail_block,
+        content,
+        flags=re.DOTALL,
+    )
+
+    if n_json != 1 or n_rows != 1 or n_rel != 1 or n_avail != 1:
         raise RuntimeError(
-            f"Expected 1 JSON marker and 1 catalog marker in {html_path}, found json={n_json}, rows={n_rows}"
+            f"Expected 1 marker each in {html_path}, found json={n_json}, rows={n_rows}, related={n_rel}, availability={n_avail}"
         )
 
     html_path.write_text(content, encoding="utf-8")

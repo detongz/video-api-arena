@@ -1,18 +1,21 @@
 # Video API Arena
 
-**Live Web App:** https://detongz.github.io/video-api-arena/
+**Live Web App:** https://detongz.github.io/video-api-arena/ · **Companion Agent Skill:** https://detongz.github.io/hopbase-api-skill/
 
-A zero-build, dark-mode **AI Video API Comparator & BYOK Blind A/B Arena** covering all **38 live video generation models** across **ByteDance Seedance 2.5 / 2.0**, **Kuaishou Kling 4.0 / 3.0 / 2.6 / Avatar / Lip Sync**, **Alibaba Wan 3.0 & HappyHorse 1.1**, and **MiniMax Hailuo H3**.
+A zero-build, dark-mode **AI Video API Comparator & BYOK Blind A/B Arena** covering all **39 live video generation models** across **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync** (16 models), **ByteDance Seedance 2.5 / 2.0** (12 models), **Alibaba Wan 3.0 & HappyHorse 1.1** (7 models), and **MiniMax Hailuo H3** (4 models) — plus a **2026-12-25 cross-modality spotlight** for GPT Image 2.6, Nano Banana 3, and DeepSeek V4.1 Flash Singapore on the same gateway.
 
-Every model ID, billing unit, official USD list price tier, and async endpoint path is synced directly from the live HopBase pricing API (`https://api.hop-base.com/api/v1/models/pricing`) — **verified snapshot: `2026-12-21` (UTC)** — against the API contract at `https://hop-base.com/llms.txt`. **Zero fabricated latency benchmarks, win rates, or synthetic sample videos.**
+Every video model ID, billing unit, official USD list price tier, and async endpoint path is synced directly from the live HopBase pricing API (`https://api.hop-base.com/api/v1/models/pricing`) — **live snapshot fetched `2026-12-25` (`2026-12-25T00:58:06+08:00`)** — with endpoints and parameter bounds checked against `https://hop-base.com/llms.txt` (document `Last updated: 2026-12-17`, re-checked `2026-12-25`) and `https://hop-base.com/en/llms-full.txt` (checked `2026-12-25`). **Zero fabricated latency benchmarks, win rates, or synthetic sample videos.**
+
+> **Honest Availability Note (`2026-12-25`): HopBase does NOT list `Seedance 2.6` or Google `Veo`.**
+> Verified against the live public pricing feed (`GET https://api.hop-base.com/api/v1/models/pricing`) on `2026-12-25`: there are **0** Seedance 2.6 model IDs and **0** `veo-*` model IDs. Do not guess `seedance-2-6-*` or `veo-*` IDs. The latest ByteDance Seedance on HopBase is the **2.5 series** (`dreamina-seedance-2-5-260628`, `doubao-seedance-2-5-260628-a`, and 2.5 Flash `261115`), and the newest Kling video entry is **`kling-v4-5-preview`**. Always confirm exact IDs for your own key with a $0 `GET https://api.hop-base.com/v1/models` call.
 
 ---
 
-## Live Verified Pricing Snapshot (`2026-12-21`, 38 Models)
+## Live Verified Video Pricing Snapshot (`2026-12-25`, 39 Models)
 
-Source: `GET https://api.hop-base.com/api/v1/models/pricing` (no auth required). Token-billed Seedance models charge per **1M output video tokens** (lower per-token unit rate at 4K reflects higher token count per second — verify actual spend via `usage.cost_usd` in the terminal task response). Per-second models charge per **output second**.
+Source: `GET https://api.hop-base.com/api/v1/models/pricing` (public, no auth required). Token-billed Seedance models charge per **1M output video tokens** (lower per-token unit rate at 4K reflects higher token count per second — verify actual spend via **`usage.cost_usd`** in the terminal task response). Per-second models charge per **output second**. Official list rates are reference prices; group rates/discounts are shown in your console and reconciled by `usage.cost_usd`.
 
-### ByteDance Seedance (12 models)
+### ByteDance Seedance (12 models — latest is 2.5; NO Seedance 2.6 on HopBase)
 
 | Model ID | Unit | Live USD List Rates | Submit Endpoint |
 | --- | --- | --- | --- |
@@ -29,7 +32,7 @@ Source: `GET https://api.hop-base.com/api/v1/models/pricing` (no auth required).
 | `dreamina-seedance-2-5-260628-sr` | output sec | `1080p_per_second` $0.3804, `1080p_with_ref_per_second` $0.2324, `4k_per_second` $1.0304, `4k_with_ref_per_second` $0.6244 | `POST /v1/video/generate` |
 | `dreamina-seedance-2-5-flash-261115` | 1M video tokens | `480p_no_ref` $7, `480p_with_ref` $4.3, `720p_no_ref` $7, `720p_with_ref` $4.3 | `POST /v1/video/generate` |
 
-### Kuaishou Kling (15 models)
+### Kuaishou Kling (16 models — now including `kling-v4-5-preview`)
 
 | Model ID | Unit | Live USD List Rates | Submit Endpoint |
 | --- | --- | --- | --- |
@@ -47,6 +50,7 @@ Source: `GET https://api.hop-base.com/api/v1/models/pricing` (no auth required).
 | `kling-v3-omni` | output sec | `1080p_audio_noref` $0.1471, `1080p_audio_ref` $0.1765, `1080p_silent_noref` $0.1176, `1080p_silent_ref` $0.1765, `2k_audio_noref` $0.1765, `2k_audio_ref` $0.2206, `2k_silent_noref` $0.1471, `2k_silent_ref` $0.2206, `4k_audio_noref` $0.4412, `4k_silent_noref` $0.4412, `720p_audio_noref` $0.1176, `720p_audio_ref` $0.1324, `720p_silent_noref` $0.08824, `720p_silent_ref` $0.1324, `multi_elements_1080p` $0.1765, `multi_elements_2k` $0.2206, `multi_elements_720p` $0.1324 | `POST /v1/video/generate` |
 | `kling-v3-turbo` | output sec | `1080p_voice_noref` $0.1471, `2k_voice_noref` $0.1765, `4k_voice_noref` $0.2118, `720p_voice_noref` $0.1176 | `POST /v1/video/generate` |
 | `kling-v4` | output sec | `1080p_audio_noref` $0.2206, `1080p_silent_noref` $0.2206, `720p_audio_noref` $0.1471, `720p_silent_noref` $0.1471 | `POST /v1/video/generate` |
+| `kling-v4-5-preview` | output sec | `1080p_audio_noref` $0.2206, `1080p_silent_noref` $0.2206, `480p_audio_noref` $0.05882, `480p_silent_noref` $0.05882 | `POST /v1/video/generate` |
 | `kling-v4-flash` | output sec | `720p_audio_noref` $0.08824, `720p_silent_noref` $0.08824 | `POST /v1/video/generate` |
 
 ### Alibaba Wan / HappyHorse (7 models)
@@ -72,27 +76,99 @@ Source: `GET https://api.hop-base.com/api/v1/models/pricing` (no auth required).
 | `MiniMax-H3-SelfHosted` | output sec | `1080p` $0.07353, `2k` $0.09191, `480p` $0.04368, `4k` $0.1103, `768p` $0.05515 | `POST /v1/video/generate` |
 | `MiniMax-H3-SelfHosted-Lite` | output sec | `2k` $0.1300, `480p` $0.05000, `768p` $0.08000 | `POST /v1/video/generate` |
 
-For monthly volume budgeting and interactive per-clip cost curves, jump straight to [**video-api-cost-calculator**](https://detongz.github.io/video-api-cost-calculator/) ([GitHub repo](https://github.com/detongz/video-api-cost-calculator)).
+---
+
+## 2026-12-25 Cross-Modality Spotlight (Image & LLM Models on the Same Gateway)
+
+These four requested IDs are **image or chat models, not video generators**. They are pre-rendered in their own table on the live page (outside the 39-model video comparator) with interactive JSON and Python runner previews.
+
+| Model ID | Live USD List Rates | Verified Endpoints | Required Key Group |
+| --- | --- | --- | --- |
+| `gpt-image-2.6-flare` | Input $5 / cached $1.25 / output $30 per 1M tokens | `POST /v1/images/generations` (+ async header `Prefer: respond-async` → `GET /v1/images/tasks?task_id={task_id}`) | GPT Image (all models) |
+| `gpt-image-2.6-sunburst` | Input $5 / cached $1.25 / output $30 per 1M tokens | `POST /v1/images/generations` (+ async header `Prefer: respond-async` → `GET /v1/images/tasks?task_id={task_id}`) | GPT Image (all models) |
+| `gemini-nano-banana-3` | Input $1.5 / cached $0.075 / output $30 per 1M tokens; pricing-feed per-image reference tiers: `1k` $0.0336, `2k` $0.0504, `4k` $0.1134, `8k` $0.3402 | `POST /v1/images/generations` (+ async header `Prefer: respond-async` → `GET /v1/images/tasks?task_id={task_id}`) | Gemini Value (AI Studio) or Gemini Official Direct (Enterprise) |
+| `deepseek-v4.1-flash-1017-sg` | Input $0.294118 / cached $0.00588235 / output $1.17647 per 1M tokens; **off-peak 50%**: input $0.1471 / cached $0.002941 / output $0.5882 per 1M tokens (Mon–Fri outside `09:00–12:00` & `14:00–18:00` UTC+8, plus all weekend) | `POST /v1/chat/completions` · `POST /v1/responses` · `POST /v1/messages` (Anthropic base has no `/v1`) | DeepSeek Singapore Data Center |
+
+Key constraints verified from `llms-full.txt` (`2026-12-25`):
+
+- **`kling-v4-5-preview`** (video, included in the 39-model comparator): `3–45s` duration (default `5`), resolutions `480p` (draft) and `1080p` (model default; **no 720p tier**) at `$0.05882/s` and `$0.2206/s` official list rates; **always outputs sound** (`audio` flag does not change price, even `audio=false`); supports T2V and first/last-frame I2V only (no `shots`, reference video, subjects, or `extra`). `kling-v4` accepts `3–30s`, `720p`/`1080p`, and is also always-sound.
+- **`gpt-image-2.6-flare` / `gpt-image-2.6-sunburst`** (Flare = speed-focused, Sunburst = quality/fidelity-focused): `size` must be `"auto"` or `WIDTHxHEIGHT` (sides multiple of 16, each side ≤ 3840, ratio ≤ 3:1, total pixels `655360–8294400`) — **`1K`/`2K`/`4K` shorthands return `400`** (unbilled). `quality` accepts `auto`/`low`/`medium`/`high`/`xhigh`/`max`; `2.6` adds `complexity` (`low`/`medium`/`high`, default `high`), `output_format` `svg` (`n=1`) and `gif`, and `markup` on `/v1/images/edits` (cannot combine `markup` with `mask`). Responses **always return `b64_json`** — omit `response_format` (never expect a URL). Keys from chat-only groups such as Codex Plus/Pro get `404` on `gpt-image-*`.
+- **`gemini-nano-banana-3`**: use **OpenAI Images-compatible** `POST /v1/images/generations` (do **not** send Gemini `:generateContent` JSON to image endpoints). Supports `size` / `image_size` `1K`/`2K`/`4K` (general Gemini docs also describe `8K` within model tiers with `n ≤ 1`, matching the pricing feed's `8k` reference key; the model parameter card lists `1K/2K/4K`) and 10 `aspect_ratio` values (`1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`). No `mask`, no `background: "transparent"`, no `stream: true`. Group difference: **Gemini Value (AI Studio)** bills per image delivered and supports `POST /v1/images/edits`; **Gemini Official Direct (Enterprise)** bills by token and `/v1/images/edits` returns `404` (send `image`/`images` on `/v1/images/generations`).
+- **`deepseek-v4.1-flash-1017-sg`**: exact ID keeps `-sg` (never strip it). Served from a Singapore data center in the **DeepSeek Singapore Data Center** group (any user can add this group to a key; a key with only DeepSeek China Data Center gets `404 model_not_found`). 1M context, up to `393,216` max output tokens, streaming, tool calling, `reasoning_content`, prefix caching. Official list peak rates are `$0.2941` in / `$0.005882` cached / `$1.176` out per 1M tokens (exact feed values derive from CNY ¥2 / ¥0.04 / ¥8 at FX `6.8`); off-peak is 50% (`$0.1471` / `$0.002941` / `$0.5882`). The group's own rate applies on top of official list — check console pricing and reconcile actual spend via `usage.cost_usd` / Usage CSV.
+
+---
+
+## Claude Code from HK / Singapore (No VPN) + $0 Preflight & `usage.cost_usd` Reconciliation
+
+**Live-tested from Hong Kong / Singapore (HK/SG) on `2026-12-25`: Claude Code connects directly to HopBase without a VPN.**
+
+Set `ANTHROPIC_BASE_URL` to the **root address `https://api.hop-base.com` with NO `/v1` suffix** (the Anthropic client appends `/v1/messages` itself; adding `/v1` hits `/v1/v1/messages` → `HTTP 404`):
+
+```bash
+export ANTHROPIC_BASE_URL="https://api.hop-base.com"
+export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
+claude
+```
+
+- `~/.claude/settings.json` `env` values override shell variables — check both if `401`/`404` persists.
+- `Claude Max (ccmax)` keys work **only inside the Claude Code client**; direct SDK calls need a group such as `Claude Max Enterprise`.
+- Latest Claude IDs on the 2026-12-25 catalog include `claude-opus-5-6` (`$4` in / `$20` out per 1M tok, cached `$0.20`) and `claude-sonnet-5-6` (`$2` in / `$10` out, cached `$0.10`) — 1M context, adaptive thinking always on (default effort `medium`).
+
+### Zero-Cost Self-Check (`GET /v1/models` costs $0)
+
+`GET https://api.hop-base.com/v1/models` is a **read-only, $0** endpoint: it returns the union of model IDs across all groups attached to your key and consumes zero generation tokens or tasks. Calling it without a key returns `401 missing_api_key` (also $0). The live Arena page has a built-in **Run $0 GET /v1/models Self-Check** panel (sessionStorage-only key handling) that checks Model A, Model B, and all spotlight IDs at once.
+
+Python stdlib version (also pre-rendered on the live page):
+
+```python
+import json, os, urllib.request
+
+api_key = os.environ.get("HOPBASE_API_KEY", "").strip()
+if not api_key:
+    raise SystemExit("Export HOPBASE_API_KEY locally first.")
+
+req = urllib.request.Request(
+    "https://api.hop-base.com/v1/models",
+    headers={"Authorization": "Bearer " + api_key, "Accept": "application/json"},
+    method="GET",
+)
+with urllib.request.urlopen(req, timeout=15) as resp:
+    payload = json.loads(resp.read().decode("utf-8"))
+ids = sorted(m["id"] for m in payload.get("data", []) if m.get("id"))
+print("Models enabled for this key ($0 check):", len(ids))
+print("Claude 5.6 Sonnet in scope:", "claude-sonnet-5-6" in ids)
+print("DeepSeek SG in scope:", "deepseek-v4.1-flash-1017-sg" in ids)
+print("Reconcile any later paid run via usage.cost_usd, never estimates alone.")
+```
+
+### `usage.cost_usd` 核账提醒 (Billing Reconciliation)
+
+- **`usage.cost_usd`** = actual USD deducted from your balance; **`usage.cost`** = same charge in CNY (`currency` is always `"CNY"`). Pre-run list-price formulas and estimates on this site are **not invoices**.
+- **Async tasks (video & async images):** `usage.cost_usd` appears on **terminal** queries (`GET /v1/video/tasks/{task_id}`, `GET /api/v1/tasks/{task_id}`, `GET /v1/images/tasks?task_id=...`) only, returned only to the creating API key. It is **absent while running**. Unbilled failed tasks report `0`; an image task that fails after its charge was settled reports the real settled charge. Root-level `cost` on image task responses was removed — read `usage.cost_usd` / `usage.cost`.
+- **Sync non-streaming responses** (Chat Completions, Images, Anthropic Messages): carry body `usage.cost_usd` plus `X-HopBase-Cost-USD` response header (`X-HopBase-Cost` in CNY). If an image call runs >~40s, headers may already be sent — read body `usage.cost_usd`.
+- **Streaming SSE responses** (chat / Claude) carry **neither** `usage.cost_usd` nor `X-HopBase-Cost-USD`: check **Console → Usage** and export itemised CSV (up to 50,000 rows and 400 days per file) to reconcile line by line: `official cost × discount ÷ exchange rate = charged amount`.
 
 ---
 
 ## Two Modes
 
 ### Mode 1 — Keyless Side-by-Side Spec, Cost & Payload Comparator (No API Key Needed)
-- Pick any **Model A vs Model B** across all 38 live video models (defaults to `dreamina-seedance-2-5-260628` vs `kling-v4`), or jump in with 1-click presets (`Seedance 2.5 vs Wan 3.0`, `Kling 4.0 vs Kling 4.0 Flash`, `Seedance 2.5 vs Hailuo H3`, etc.).
-- Enter a prompt, pick duration (`5s / 10s / 15s`), target resolution (`720p / 1080p`), aspect ratio, and audio preference.
+- Pick any **Model A vs Model B** across all 39 live video models (defaults to `kling-v4-5-preview` vs `kling-v4`), or jump in with 1-click presets (`Kling 4.5 Preview vs Kling 4.0`, `Seedance 2.5 vs Kling 4.5 Preview`, `Seedance 2.5 vs Kling 4.0`, `Seedance 2.5 vs Wan 3.0`, etc.).
+- Enter a prompt, pick duration (`5s / 10s / 15s`), target resolution (`480p / 720p / 1080p` — with transparent tier mapping notes, e.g. `720p` → `480p` draft on `kling-v4-5-preview` which has no 720p tier), aspect ratio, and audio preference.
 - Inspect side-by-side:
   - Exact matched pricing tier & official USD list rate
-  - Transparent pre-run cost formula (exact `seconds × rate` for per-second models; published `~309k tok / 15s` benchmark for 480p/720p Seedance; transparent `usage.completion_tokens / 1M × rate` without fabricated multipliers for 1080p/4K Seedance)
+  - Transparent pre-run cost formula plus an explicit `usage.cost_usd` reconciliation reminder
   - Exact async submit & poll endpoints (`/v1/video/generate` + `/v1/video/tasks/{task_id}`, or Alibaba Wan/HappyHorse native `/api/v1/services/aigc/video-generation/video-synthesis` + `/api/v1/tasks/{task_id}`)
-  - Copy-ready **JSON request body**, **cURL (Submit + Poll)**, and **Python 3 stdlib Async Runner**
-- Share exact matchups via URL query parameters (e.g. `?a=dreamina-seedance-2-5-260628&b=kling-v4&sec=10&res=1080p`).
+  - Copy-ready **JSON request body**, **cURL (Submit + Poll + reconciliation comment)**, and **Python 3 stdlib Async Runner** that prints `usage.cost_usd` and `usage.cost` on terminal status
+- Inspect the **2026-12-25 Spotlight** panel below the catalog for `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`, `gemini-nano-banana-3`, and `deepseek-v4.1-flash-1017-sg` payloads & runners, and use the **Claude Code HK/SG + $0 Preflight** panel at any time.
+- Share exact matchups via URL query parameters (e.g. `?a=kling-v4-5-preview&b=kling-v4&sec=10&res=480p`).
 
 ### Mode 2 — BYOK Blind A/B Arena Runner (Optional API Key)
 - **Strict `sessionStorage`-only API key handling:** Your key is never written to `localStorage`, URL parameters, or logs, and is sent exclusively from your browser to `https://api.hop-base.com`.
+- **$0 Key Verification:** **Verify Key (/v1/models)** calls read-only `GET /v1/models` at **$0** and reports whether Model A and Model B are inside your key's scope.
 - **Anti-double-billing `localStorage` task resume:** Every in-flight `{task_id, model_id, submitted_at, status}` is persisted in `localStorage`. Refreshing or reopening the page resumes polling `GET /v1/video/tasks/{id}` (or `GET /api/v1/tasks/{id}`) instead of firing duplicate billable jobs.
 - **Explicit Pre-Run Cost Confirmation Banner:** Shows exact models, endpoints, and estimated spend and requires manual confirmation before submitting real tasks.
-- **Blind Evaluation & Scorecard Export:** Randomizes Left/Right candidate placement and hides model identities until you vote & click **Reveal Model Identities**, then lets you copy or download a clean **Markdown scorecard** with actual elapsed times and actual `usage.cost_usd` returned by the gateway.
+- **Blind Evaluation & Scorecard Export:** Randomizes Left/Right candidate placement and hides model identities until you vote & click **Reveal Model Identities**, then lets you copy or download a clean **Markdown scorecard** with actual elapsed times, actual `usage.cost_usd` returned by the gateway, and a billing reconciliation note.
 
 ---
 
@@ -101,11 +177,23 @@ For monthly volume budgeting and interactive per-clip cost curves, jump straight
 Uses Python 3 standard library only (zero external dependencies):
 
 ```bash
-# Refresh data/video-models.json AND update the pre-rendered static HTML catalog in index.html
+# Refresh data/video-models.json AND update the pre-rendered static HTML catalog,
+# spotlight rows, availability honesty notes, and date/count markers in index.html
 python3 scripts/sync_models.py --update-html
 ```
 
-All 38 models are pre-rendered in static HTML inside `index.html` so search engines, documentation crawlers, and no-JS environments read the full catalog verbatim.
+All 39 video models and 4 spotlight models are pre-rendered in static HTML inside `index.html` so search engines, documentation crawlers, and no-JS environments read the full catalog verbatim. `unavailable_models` is computed dynamically from the fetched pricing feed: if `Seedance 2.6` or `Veo` is ever added upstream, the absence notice is dropped automatically instead of going stale.
+
+---
+
+## Running Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+node tests/test_frontend.js
+```
+
+The suite covers `sync_models.py` offline normalization, static HTML/JSON parity, link/disclosure rules, AST compilation of Python scripts and generated snippets, and **network-disabled mock execution** of video runners, spotlight runners, and the `$0` `/v1/models` preflight flow.
 
 ---
 
@@ -113,9 +201,9 @@ All 38 models are pre-rendered in static HTML inside `index.html` so search engi
 
 | Repo | Purpose |
 | --- | --- |
-| [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec/cost/payload comparator & BYOK blind A/B video runner (38 live models) |
-| [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Monthly AI video budget estimator & zero-dep Python CLI (38 live models) |
-| [**hopbase-api-skill**](https://github.com/detongz/hopbase-api-skill) | Installable `SKILL.md` + portable `plugin.json` for Claude Code, Codex CLI, Cursor & OpenCode |
+| [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec/cost/payload comparator & BYOK blind A/B video runner (39 live video models, synced 2026-12-25) |
+| [**hopbase-api-skill**](https://github.com/detongz/hopbase-api-skill) ([Live Skill Page](https://detongz.github.io/hopbase-api-skill/)) | Installable `SKILL.md` + portable `plugin.json` + read-only env checker for Claude Code, Codex CLI, Cursor & OpenCode |
+| [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Monthly AI video budget estimator & zero-dep Python CLI |
 | [**llm-gateway-429-bench**](https://github.com/detongz/llm-gateway-429-bench) | Zero-dep CLI to verify LLM gateway TTFT, SSE streaming & 429 failover |
 | [**comfy-eval-bench**](https://github.com/detongz/comfy-eval-bench) | ComfyUI custom node, fixed-seed LoRA/ControlNet batch runner & pairwise blind-review board |
 
@@ -123,8 +211,9 @@ All 38 models are pre-rendered in static HTML inside `index.html` so search engi
 
 ## Data Sources & Disclosure
 
-- Official live pricing API: `https://api.hop-base.com/api/v1/models/pricing` ([pricing page](https://hop-base.com/pricing), snapshot `2026-12-21`)
-- Verified API contract: `https://hop-base.com/llms.txt` (`2026-12-17`)
-- Partner / referral link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=github_tools_oss&utm_content=video_api_arena (if you sign up via this link, the maintainer may earn a referral commission or credit from HopBase at no extra cost to you; your pricing and official list prices are unchanged. Standard sign-in without a referral code: https://api.hop-base.com/login, or use your existing account).
-- Minimum top-up vs. generation charges: Cost estimates and BYOK runs count **generation charges only** and exclude deposits and card fees. If existing balance or approved test credits do not cover a task, self-paid top-ups showed a **$10 minimum deposit** in a Dec 23, 2026 card checkout preview (**$0.67** card fee, or **$10.67** charged for **$10** in credit). Amounts and payment methods vary by account; check the [live top-up page](https://api.hop-base.com/plugins/payment-epay/recharge) before paying.
+- Official live pricing API: `https://api.hop-base.com/api/v1/models/pricing` ([pricing page](https://hop-base.com/pricing), live snapshot `2026-12-25`, `2026-12-25T00:58:06+08:00`)
+- Verified API contracts: `https://hop-base.com/llms.txt` (doc `Last updated: 2026-12-17`, re-checked `2026-12-25`) and `https://hop-base.com/en/llms-full.txt` (checked `2026-12-25`)
+- Claude Code manual setup reference: `https://hop-base.com/en/docs/tools/claude-code` (checked `2026-12-25`); HK/SG direct no-VPN root-URL behavior live-tested `2026-12-25`
+- Partner / referral link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=video_api_arena — if you sign up via this link, the maintainer may earn a referral commission or credit from HopBase at no extra cost to you (your pricing and official list prices are unchanged). Standard sign-in without a referral code: https://api.hop-base.com/login (or use your existing account).
+- Minimum top-up vs. generation charges (`$10 (~$10.67 w/ card fee)`): Cost estimates and BYOK runs count **generation charges only** and exclude deposits and card fees. If existing balance or approved test credits do not cover a task, self-paid top-ups showed a **$10 minimum deposit** — **$10 (~$10.67 w/ card fee)** (**$0.67** card fee, **$10.67** charged for **$10** in credit) — in a Dec 23, 2026 card checkout preview. Amounts and payment methods vary by account; check the [live top-up page](https://api.hop-base.com/plugins/payment-epay/recharge) before paying.
 - License: [MIT](LICENSE)

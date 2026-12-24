@@ -1,0 +1,932 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": [
+    {
+      "platform": "claude",
+      "models": [
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "context_window": 1000000,
+          "capabilities": [
+            "chat",
+            "reasoning"
+          ],
+          "category": "chat",
+          "input": 2,
+          "cached_input": 0.1,
+          "output": 10,
+          "price_unit": "token"
+        }
+      ]
+    },
+    {
+      "platform": "kling",
+      "models": [
+        {
+          "id": "kling-avatar",
+          "name": "Kling Avatar",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-human",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "avatar_1080p": 0.11764705882352942,
+            "avatar_720p": 0.05882352941176471
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-lip-sync",
+          "name": "Kling Lip Sync",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-human",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "lip_sync": 0.014705882352941178
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-o1",
+          "name": "Kling O1",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-o1",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_silent_noref": 0.11764705882352942,
+            "1080p_silent_ref": 0.17647058823529413,
+            "2k_silent_noref": 0.17647058823529413,
+            "2k_silent_ref": 0.2647058823529412,
+            "4k_silent_noref": 0.2647058823529412,
+            "4k_silent_ref": 0.3970588235294118,
+            "720p_silent_noref": 0.08823529411764706,
+            "720p_silent_ref": 0.1323529411764706,
+            "multi_elements_1080p": 0.17647058823529413,
+            "multi_elements_2k": 0.2647058823529412,
+            "multi_elements_4k": 0.3970588235294118,
+            "multi_elements_720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v1-6",
+          "name": "Kling 1.6",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-1",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_silent_noref": 0.10294117647058823,
+            "2k_silent_noref": 0.14705882352941177,
+            "4k_silent_noref": 0.22058823529411764,
+            "720p_silent_noref": 0.05882352941176471,
+            "multi_elements_1080p": 0.14705882352941177,
+            "multi_elements_2k": 0.17647058823529413,
+            "multi_elements_4k": 0.21176470588235294,
+            "multi_elements_720p": 0.08823529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v2-0",
+          "name": "Kling 2.0",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-2",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_silent_noref": 0.10294117647058823,
+            "2k_silent_noref": 0.14705882352941177,
+            "4k_silent_noref": 0.22058823529411764,
+            "720p_silent_noref": 0.05882352941176471
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v2-1",
+          "name": "Kling 2.1",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-2",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_silent_noref": 0.10294117647058823,
+            "2k_silent_noref": 0.14705882352941177,
+            "4k_silent_noref": 0.22058823529411764,
+            "720p_silent_noref": 0.05882352941176471
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v2-5-turbo",
+          "name": "Kling 2.5 Turbo",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-2",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_silent_noref": 0.07352941176470588,
+            "720p_silent_noref": 0.04411764705882353
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v2-6",
+          "name": "Kling 2.6",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-2",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_audio_noref": 0.14705882352941177,
+            "1080p_silent_noref": 0.07352941176470588,
+            "2k_audio_noref": 0.22058823529411764,
+            "2k_silent_noref": 0.11029411764705882,
+            "4k_audio_noref": 0.33088235294117646,
+            "4k_silent_noref": 0.1647058823529412,
+            "720p_silent_noref": 0.04411764705882353,
+            "motion_control_1080p": 0.11764705882352942,
+            "motion_control_2k": 0.17647058823529413,
+            "motion_control_4k": 0.2647058823529412,
+            "motion_control_720p": 0.07352941176470588
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v2-6-motion-control",
+          "name": "Kling 2.6 Motion Control",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-2",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "motion_control_1080p": 0.11764705882352942,
+            "motion_control_720p": 0.07352941176470588
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v3",
+          "name": "Kling 3.0",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-3",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_audio_noref": 0.17647058823529413,
+            "1080p_silent_noref": 0.11764705882352942,
+            "2k_audio_noref": 0.22058823529411764,
+            "2k_silent_noref": 0.14705882352941177,
+            "4k_audio_noref": 0.4411764705882353,
+            "4k_silent_noref": 0.4411764705882353,
+            "720p_audio_noref": 0.1323529411764706,
+            "720p_silent_noref": 0.08823529411764706,
+            "motion_control_1080p": 0.17647058823529413,
+            "motion_control_2k": 0.2647058823529412,
+            "motion_control_4k": 0.3970588235294118,
+            "motion_control_720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v3-motion-control",
+          "name": "Kling 3.0 Motion Control",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-3",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "motion_control_1080p": 0.17647058823529413,
+            "motion_control_2k": 0.2647058823529412,
+            "motion_control_4k": 0.3970588235294118,
+            "motion_control_720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v3-omni",
+          "name": "Kling 3.0 Omni",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-3",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_audio_noref": 0.14705882352941177,
+            "1080p_audio_ref": 0.17647058823529413,
+            "1080p_silent_noref": 0.11764705882352942,
+            "1080p_silent_ref": 0.17647058823529413,
+            "2k_audio_noref": 0.17647058823529413,
+            "2k_audio_ref": 0.22058823529411764,
+            "2k_silent_noref": 0.14705882352941177,
+            "2k_silent_ref": 0.22058823529411764,
+            "4k_audio_noref": 0.4411764705882353,
+            "4k_silent_noref": 0.4411764705882353,
+            "720p_audio_noref": 0.11764705882352942,
+            "720p_audio_ref": 0.1323529411764706,
+            "720p_silent_noref": 0.08823529411764706,
+            "720p_silent_ref": 0.1323529411764706,
+            "multi_elements_1080p": 0.17647058823529413,
+            "multi_elements_2k": 0.22058823529411764,
+            "multi_elements_720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v3-turbo",
+          "name": "Kling 3.0 Turbo",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-3",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_voice_noref": 0.14705882352941177,
+            "2k_voice_noref": 0.17647058823529413,
+            "4k_voice_noref": 0.21176470588235294,
+            "720p_voice_noref": 0.11764705882352942
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v4",
+          "name": "Kling 4.0",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-4",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_audio_noref": 0.22058823529411764,
+            "1080p_silent_noref": 0.22058823529411764,
+            "720p_audio_noref": 0.14705882352941177,
+            "720p_silent_noref": 0.14705882352941177
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v4-5-preview",
+          "name": "Kling 4.5 Preview",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-4",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_audio_noref": 0.22058823529411764,
+            "1080p_silent_noref": 0.22058823529411764,
+            "480p_audio_noref": 0.05882352941176471,
+            "480p_silent_noref": 0.05882352941176471
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "kling-v4-flash",
+          "name": "Kling 4.0 Flash",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "kling",
+          "series": "kling-4",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "720p_audio_noref": 0.08823529411764706,
+            "720p_silent_noref": 0.08823529411764706
+          },
+          "price_unit": "second"
+        }
+      ]
+    },
+    {
+      "platform": "minimax",
+      "models": [
+        {
+          "id": "MiniMax-H3",
+          "name": "MiniMax Hailuo H3",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "minimax",
+          "series": "minimax-hailuo",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "2k": 0.13,
+            "768p": 0.08
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "MiniMax-H3-Max",
+          "name": "MiniMax Hailuo H3 Max",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "minimax",
+          "series": "minimax-hailuo",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "480p": 0.05,
+            "768p": 0.08
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "MiniMax-H3-SelfHosted",
+          "name": "MiniMax Hailuo H3 Self-hosted",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "minimax",
+          "series": "minimax-hailuo",
+          "deployment": "self_hosted",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.07352941176470588,
+            "2k": 0.09191176470588236,
+            "480p": 0.043676470588235296,
+            "4k": 0.11029411764705882,
+            "768p": 0.05514705882352941
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "MiniMax-H3-SelfHosted-Lite",
+          "name": "MiniMax Hailuo H3 Self-hosted Lite",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "minimax",
+          "series": "minimax-hailuo",
+          "deployment": "self_hosted",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "2k": 0.13,
+            "480p": 0.05,
+            "768p": 0.08
+          },
+          "price_unit": "second"
+        }
+      ]
+    },
+    {
+      "platform": "openai",
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017-sg",
+          "name": "DeepSeek V4.1 Flash 1017 (SG)",
+          "context_window": 1000000,
+          "capabilities": [
+            "chat",
+            "reasoning"
+          ],
+          "vendor": "deepseek",
+          "series": "deepseek-v4",
+          "category": "chat",
+          "input": 0.29411764705882354,
+          "cached_input": 0.0058823529411764705,
+          "output": 1.1764705882352942,
+          "price_unit": "token"
+        },
+        {
+          "id": "gemini-nano-banana-3",
+          "name": "Nano Banana 3",
+          "context_window": 32000,
+          "capabilities": [
+            "image_generation"
+          ],
+          "vendor": "google",
+          "series": "gemini-image",
+          "category": "image",
+          "input": 1.5,
+          "cached_input": 0.075,
+          "output": 30,
+          "image": {
+            "1k": 0.0336,
+            "2k": 0.0504,
+            "4k": 0.1134,
+            "8k": 0.3402
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "gpt-5.5",
+          "name": "GPT 5.5",
+          "context_window": 400000,
+          "capabilities": [
+            "chat",
+            "reasoning"
+          ],
+          "vendor": "openai",
+          "category": "chat",
+          "input": 5,
+          "cached_input": 0.5,
+          "output": 30,
+          "price_unit": "token"
+        },
+        {
+          "id": "gpt-image-2.6-flare",
+          "name": "GPT Image 2.6 Flare",
+          "context_window": 32000,
+          "capabilities": [
+            "image_generation"
+          ],
+          "vendor": "openai",
+          "series": "gpt-image",
+          "category": "image",
+          "input": 5,
+          "cached_input": 1.25,
+          "output": 30,
+          "price_unit": "token"
+        },
+        {
+          "id": "gpt-image-2.6-sunburst",
+          "name": "GPT Image 2.6 Sunburst",
+          "context_window": 32000,
+          "capabilities": [
+            "image_generation"
+          ],
+          "vendor": "openai",
+          "series": "gpt-image",
+          "category": "image",
+          "input": 5,
+          "cached_input": 1.25,
+          "output": 30,
+          "price_unit": "token"
+        }
+      ]
+    },
+    {
+      "platform": "bailian",
+      "models": [
+        {
+          "id": "happyhorse-1.1-i2v",
+          "name": "HappyHorse 1.1 Image-to-Video (First Frame)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "alibaba",
+          "series": "happyhorse",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.17647058823529413,
+            "480p": 0.0661764705882353,
+            "720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "happyhorse-1.1-r2v",
+          "name": "HappyHorse 1.1 Reference-to-Video",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "alibaba",
+          "series": "happyhorse",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.17647058823529413,
+            "480p": 0.0661764705882353,
+            "720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "happyhorse-1.1-t2v",
+          "name": "HappyHorse 1.1 Text-to-Video",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "alibaba",
+          "series": "happyhorse",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.17647058823529413,
+            "480p": 0.0661764705882353,
+            "720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "happywan",
+          "name": "HappyWan Omni Reference Video",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "alibaba",
+          "series": "happywan",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.17647058823529413,
+            "480p": 0.04411764705882353,
+            "720p": 0.08823529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "happywan-prime",
+          "name": "HappyWan Prime Omni Reference Video",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "alibaba",
+          "series": "happywan",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.2647058823529412,
+            "480p": 0.0661764705882353,
+            "720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "wan3.0-video",
+          "name": "Wan 3.0 Omni Reference Video",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "alibaba",
+          "series": "wan",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.17647058823529413,
+            "480p": 0.04411764705882353,
+            "720p": 0.08823529411764706
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "wan3.0-video-prime",
+          "name": "Wan 3.0 Prime Omni Reference Video",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "alibaba",
+          "series": "wan",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p": 0.2647058823529412,
+            "480p": 0.0661764705882353,
+            "720p": 0.1323529411764706
+          },
+          "price_unit": "second"
+        }
+      ]
+    },
+    {
+      "platform": "gemini",
+      "models": [
+        {
+          "id": "gemini-nano-banana-3",
+          "name": "Nano Banana 3",
+          "context_window": 131072,
+          "capabilities": [
+            "image_generation"
+          ],
+          "vendor": "google",
+          "category": "image",
+          "input": 1.5,
+          "cached_input": 0.075,
+          "output": 30,
+          "image": {
+            "1k": 0.0336,
+            "2k": 0.0504,
+            "4k": 0.1134,
+            "8k": 0.3402
+          },
+          "price_unit": "token"
+        }
+      ]
+    },
+    {
+      "platform": "seedance",
+      "models": [
+        {
+          "id": "doubao-seedance-2-0-260128-a",
+          "name": "Seedance 2.0 (Doubao 260128-a)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_no_ref": 7.5,
+            "1080p_with_ref": 4.559,
+            "480p_no_ref": 6.765,
+            "480p_with_ref": 4.118,
+            "720p_no_ref": 6.765,
+            "720p_with_ref": 4.118
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "doubao-seedance-2-0-fast-260128-a",
+          "name": "Seedance 2.0 Fast (Doubao 260128-a)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "480p_no_ref": 5.441,
+            "480p_with_ref": 3.235,
+            "720p_no_ref": 5.441,
+            "720p_with_ref": 3.235
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "doubao-seedance-2-0-mini-260615-a",
+          "name": "Seedance 2.0 Mini (Doubao 260615-a)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "480p_no_ref": 3.382,
+            "480p_with_ref": 2.059,
+            "720p_no_ref": 3.382,
+            "720p_with_ref": 2.059
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "doubao-seedance-2-5-260628-a",
+          "name": "Seedance 2.5 (Doubao 260628-a)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_no_ref": 11.324,
+            "1080p_with_ref": 6.765,
+            "480p_no_ref": 10.294,
+            "480p_with_ref": 6.176,
+            "4k_no_ref": 4.559,
+            "4k_with_ref": 2.794,
+            "720p_no_ref": 10.294,
+            "720p_with_ref": 6.176
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "doubao-seedance-2-5-flash-261115-a",
+          "name": "Seedance 2.5 Flash (Doubao 261115-a)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "480p_no_ref": 6.765,
+            "480p_with_ref": 4.118,
+            "720p_no_ref": 6.765,
+            "720p_with_ref": 4.118
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "dreamina-seedance-2-0-260128",
+          "name": "Seedance 2.0 (260128)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_no_ref": 7.7,
+            "1080p_with_ref": 4.7,
+            "480p_no_ref": 7,
+            "480p_with_ref": 4.3,
+            "4k_no_ref": 4,
+            "4k_with_ref": 2.4,
+            "720p_no_ref": 7,
+            "720p_with_ref": 4.3
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "dreamina-seedance-2-0-260128-sr",
+          "name": "Seedance 2.0 Super-Resolution",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_per_second": 0.25441176470588234,
+            "1080p_with_ref_per_second": 0.1588235294117647,
+            "4k_per_second": 0.7205882352941176,
+            "4k_with_ref_per_second": 0.4411764705882353
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "dreamina-seedance-2-0-fast-260128",
+          "name": "Seedance 2.0 Fast (260128)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "480p_no_ref": 5.6,
+            "480p_with_ref": 3.3,
+            "720p_no_ref": 5.6,
+            "720p_with_ref": 3.3
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "dreamina-seedance-2-0-mini-260615",
+          "name": "Seedance 2.0 Mini (260615)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "480p_no_ref": 3.5,
+            "480p_with_ref": 2.1,
+            "720p_no_ref": 3.5,
+            "720p_with_ref": 2.1
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "dreamina-seedance-2-5-260628",
+          "name": "Seedance 2.5 (Overseas)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_no_ref": 11.7,
+            "1080p_with_ref": 7,
+            "480p_no_ref": 10.7,
+            "480p_with_ref": 6.4,
+            "4k_no_ref": 4.7,
+            "4k_with_ref": 2.9,
+            "720p_no_ref": 10.7,
+            "720p_with_ref": 6.4
+          },
+          "price_unit": "token"
+        },
+        {
+          "id": "dreamina-seedance-2-5-260628-sr",
+          "name": "Seedance 2.5 Super-Resolution",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "1080p_per_second": 0.3804411764705882,
+            "1080p_with_ref_per_second": 0.2323529411764706,
+            "4k_per_second": 1.0304411764705883,
+            "4k_with_ref_per_second": 0.6244117647058823
+          },
+          "price_unit": "second"
+        },
+        {
+          "id": "dreamina-seedance-2-5-flash-261115",
+          "name": "Seedance 2.5 Flash (Overseas)",
+          "capabilities": [
+            "video_generation"
+          ],
+          "vendor": "bytedance",
+          "series": "seedance",
+          "category": "video",
+          "input": 0,
+          "output": 0,
+          "video_tokens": {
+            "480p_no_ref": 7,
+            "480p_with_ref": 4.3,
+            "720p_no_ref": 7,
+            "720p_with_ref": 4.3
+          },
+          "price_unit": "token"
+        }
+      ]
+    }
+  ]
+}

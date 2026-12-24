@@ -1,0 +1,386 @@
+"use strict";
+
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const REPO_ROOT = path.resolve(__dirname, "..");
+const HTML_PATH = path.join(REPO_ROOT, "index.html");
+
+function decodeEntities(s) {
+  return String(s)
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function stripTags(s) {
+  return decodeEntities(String(s).replace(/<[^>]*>/g, ""));
+}
+
+class MockClassList {
+  constructor(initial) {
+    this.set = new Set(initial || []);
+  }
+  add(...cls) { cls.forEach((c) => this.set.add(c)); }
+  remove(...cls) { cls.forEach((c) => this.set.delete(c)); }
+  contains(c) { return this.set.has(c); }
+  toggle(c, force) {
+    const want = force === undefined ? !this.set.has(c) : Boolean(force);
+    if (want) this.set.add(c); else this.set.delete(c);
+    return want;
+  }
+}
+
+class MockElement {
+  constructor(id) {
+    this.id = id || "";
+    this._innerHTML = "";
+    this.textContent = "";
+    this.value = "";
+    this.checked = false;
+    this.disabled = false;
+    this.style = {};
+    this.dataset = {};
+    this.classList = new MockClassList([]);
+    this._listeners = {};
+    this._attrs = {};
+  }
+  setAttribute(k, v) { this._attrs[k] = String(v); }
+  getAttribute(k) { return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null; }
+  removeAttribute(k) { delete this._attrs[k]; }
+  get innerHTML() { return this._innerHTML; }
+  set innerHTML(v) { this._innerHTML = String(v); }
+  addEventListener(type, fn) {
+    (this._listeners[type] = this._listeners[type] || []).push(fn);
+  }
+  removeEventListener() {}
+  async dispatch(type, eventObj) {
+    const list = this._listeners[type] || [];
+    for (const fn of list) {
+      await fn(eventObj || { target: this, preventDefault() {} });
+    }
+  }
+  click() { return this.dispatch("click"); }
+  querySelectorAll() { return []; }
+  querySelector() { return null; }
+  appendChild() {}
+  remove() {}
+  scrollIntoView() {}
+}
+
+function createStorage() {
+  const map = new Map();
+  const writes = [];
+  return {
+    map,
+    writes,
+    getItem(k) { return map.has(k) ? map.get(k) : null; },
+    setItem(k, v) { map.set(String(k), String(v)); writes.push([String(k), String(v)]); },
+    removeItem(k) { map.delete(String(k)); },
+    clear() { map.clear(); },
+  };
+}
+
+function createSandbox(html, options) {
+  const opts = options || {};
+  const byId = {};
+  const openTagRe = /<([a-zA-Z0-9]+)\b([^>]*\bid="([^"]+)"[^>]*)>/g;
+  const voidTags = new Set(["input", "img", "meta", "link", "br", "hr"]);
+  let m;
+  while ((m = openTagRe.exec(html)) !== null) {
+    const tag = m[1];
+    const tagLower = tag.toLowerCase();
+    const attrs = m[2] || "";
+    const id = m[3];
+    if (byId[id]) continue;
+    const openEnd = m.index + m[0].length;
+    let inner = "";
+    if (!voidTags.has(tagLower)) {
+      const closeIdx = html.indexOf("</" + tag + ">", openEnd);
+      if (closeIdx !== -1) inner = html.slice(openEnd, closeIdx);
+    }
+    const el = new MockElement(id);
+    const valMatch = attrs.match(/\bvalue="([^"]*)"/);
+    const clsMatch = attrs.match(/\bclass="([^"]*)"/);
+    if (clsMatch) el.classList = new MockClassList(clsMatch[1].split(/\s+/).filter(Boolean));
+    if (valMatch) el.value = decodeEntities(valMatch[1]);
+    if (tagLower === "textarea" && inner) el.value = decodeEntities(inner.trim());
+    if (tagLower === "select" && inner) {
+      const selOpt = inner.match(/<option[^>]*value="([^"]*)"[^>]*selected[^>]*>/);
+      const firstOpt = inner.match(/<option[^>]*value="([^"]*)"[^>]*>/);
+      if (selOpt) el.value = selOpt[1];
+      else if (firstOpt && !valMatch) el.value = firstOpt[1];
+    }
+    if (/\bchecked\b/.test(attrs)) el.checked = true;
+    el.innerHTML = inner;
+    el.textContent = (tagLower === "script" || tagLower === "style") ? inner : stripTags(inner);
+    byId[id] = el;
+  }
+
+  const sessionStorage = createStorage();
+  const localStorage = createStorage();
+  const fetchCalls = [];
+  const fetchState = {
+    models: [
+      "kling-v4-5-preview",
+      "kling-v4",
+      "claude-sonnet-5-6",
+      "deepseek-v4.1-flash-1017-sg",
+    ],
+    failStatus: null,
+  };
+
+  async function mockFetch(url, optsArg) {
+    const method = (optsArg && optsArg.method) || "GET";
+    fetchCalls.push({ url, method, headers: (optsArg && optsArg.headers) || {}, body: (optsArg && optsArg.body) || null });
+    if (url !== "https://api.hop-base.com/v1/models") {
+      throw new Error("Mock network rejected unexpected URL: " + url);
+    }
+    if (method !== "GET") {
+      throw new Error("Preflight must only use GET, got " + method);
+    }
+    if (fetchState.failStatus) {
+      return {
+        ok: false,
+        status: fetchState.failStatus,
+        json: async () => ({ error: { code: "invalid_api_key", message: "mock invalid key" } }),
+        text: async () => '{"error":{"code":"invalid_api_key"}}',
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ object: "list", data: fetchState.models.map((id) => ({ id, object: "model" })) }),
+      text: async () => "",
+    };
+  }
+
+  const windowObj = {
+    location: { pathname: "/video-api-arena/", search: "", href: "https://detongz.github.io/video-api-arena/" },
+    history: { replaceState() {}, pushState() {} },
+    scrollTo() {},
+    confirm() { return true; },
+    addEventListener() {},
+  };
+  windowObj.window = windowObj;
+
+  const documentObj = {
+    getElementById(id) {
+      if (!byId[id]) byId[id] = new MockElement(id);
+      return byId[id];
+    },
+    querySelectorAll() { return []; },
+    querySelector() { return null; },
+    createElement(tag) { return new MockElement(tag); },
+    execCommand() { return true; },
+    body: new MockElement("body"),
+  };
+
+  const sandbox = {
+    window: windowObj,
+    document: documentObj,
+    sessionStorage,
+    localStorage,
+    fetch: mockFetch,
+    navigator: { clipboard: { writeText: async () => {} } },
+    URLSearchParams,
+    console: { log() {}, warn() {}, error() {} },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    setInterval: () => 1,
+    clearInterval: () => {},
+  };
+  sandbox.globalThis = sandbox;
+  return { sandbox, byId, sessionStorage, localStorage, fetchCalls, fetchState, windowObj };
+}
+
+function loadArena(options) {
+  const html = fs.readFileSync(HTML_PATH, "utf8");
+  const scriptMatch = html.match(/<script>\s*([\s\S]*?)<\/script>/);
+  assert(scriptMatch, "Inline IIFE script block not found in index.html");
+  const jsCode = scriptMatch[1];
+  new vm.Script(jsCode, { filename: "index.html:inline.js" });
+  const ctxObj = createSandbox(html, options);
+  vm.createContext(ctxObj.sandbox);
+  vm.runInContext(jsCode, ctxObj.sandbox, { filename: "index.html:inline.js" });
+  const api = ctxObj.windowObj.__ARENA_TEST__;
+  assert(api, "window.__ARENA_TEST__ was not exposed");
+  return Object.assign({ api, jsCode }, ctxObj);
+}
+
+async function runTests() {
+  const env = loadArena();
+  const { api, byId, sessionStorage, localStorage, fetchCalls, fetchState } = env;
+
+  assert.strictEqual(api.CATALOG.models.length, 39, "Expected 39 video models");
+  assert.strictEqual(api.CATALOG.model_count, 39);
+  assert.strictEqual(api.state.a, "kling-v4-5-preview");
+  assert.strictEqual(api.state.b, "kling-v4");
+  assert(byId.compareCardA.innerHTML.includes("usage.cost_usd"), "Compare card A missing usage.cost_usd reminder");
+  assert(byId.compareCardB.innerHTML.includes("usage.cost_usd"), "Compare card B missing usage.cost_usd reminder");
+  assert(byId.preflightPySnippet.textContent.includes("https://api.hop-base.com/v1/models"));
+
+  const k45 = api.BY_ID["kling-v4-5-preview"];
+  assert(k45, "kling-v4-5-preview missing from catalog");
+  const spec720 = api.resolveSpec(k45, "720p", false, 10, null);
+  assert.strictEqual(spec720.effectiveRes, "480p");
+  assert(spec720.resMappedNote.includes("480p"));
+  assert(spec720.tier.startsWith("480p_"));
+  assert(Math.abs(spec720.estUsd - 10 * spec720.rate) < 1e-9);
+  const spec480 = api.resolveSpec(k45, "480p", true, 10, null);
+  assert(Math.abs(spec480.rate - 0.05882352941176471) < 1e-12);
+  const spec1080 = api.resolveSpec(k45, "1080p", false, 10, null);
+  assert(Math.abs(spec1080.rate - 0.22058823529411764) < 1e-12);
+  assert.strictEqual(k45.duration_min, 3);
+  assert.strictEqual(k45.duration_max, 45);
+
+  for (const m of api.CATALOG.models) {
+    for (const res of ["480p", "720p", "1080p"]) {
+      for (const audio of [false, true]) {
+        const spec = api.resolveSpec(m, res, audio, 10, null);
+        assert(Object.prototype.hasOwnProperty.call(m.rates, spec.tier), "Tier not in rates for " + m.id + ": " + spec.tier);
+        assert.strictEqual(spec.rate, m.rates[spec.tier]);
+        const payload = api.buildPayload(m, spec, "test prompt", "16:9", audio);
+        assert.strictEqual(payload.model, m.id);
+        const py = api.buildPython(m, payload);
+        assert(py.includes("usage.get(\"cost_usd\")") || py.includes("usage.get('cost_usd')") || py.includes('usage.get("cost_usd")'), "Python snippet missing usage.cost_usd for " + m.id);
+        assert(py.includes("usage.cost_usd"));
+        const curl = api.buildCurl(m, payload);
+        assert(curl.includes("https://api.hop-base.com" + m.submit_endpoint));
+        assert(curl.includes("usage.cost_usd"));
+      }
+    }
+  }
+
+  assert.strictEqual(api.RELATED_MODELS.length, 4);
+  const relatedIds = api.RELATED_MODELS.map((m) => m.id).sort();
+  assert.strictEqual(JSON.stringify(relatedIds), JSON.stringify([
+    "deepseek-v4.1-flash-1017-sg",
+    "gemini-nano-banana-3",
+    "gpt-image-2.6-flare",
+    "gpt-image-2.6-sunburst",
+  ]));
+  for (const rm of api.RELATED_MODELS) {
+    const payload = api.buildSpotlightPayload(rm, "test image or chat prompt");
+    const py = api.buildSpotlightPython(rm, payload);
+    assert(py.includes("usage.cost_usd"), "Spotlight Python missing usage.cost_usd for " + rm.id);
+    api.renderSpotlightDetail(rm.id);
+    assert(byId.spotlightDetail.innerHTML.includes("usage.cost_usd"));
+    assert(byId.spotlightDetail.innerHTML.includes(rm.id));
+    if (rm.protocol === "openai_image") {
+      assert.strictEqual(payload.size, "1024x1024");
+      assert(!("response_format" in payload), "GPT Image payload must omit response_format");
+    } else if (rm.protocol === "gemini_image") {
+      assert.strictEqual(payload.size, "1K");
+    } else {
+      assert.strictEqual(payload.stream, false);
+      assert.strictEqual(payload.model, "deepseek-v4.1-flash-1017-sg");
+    }
+  }
+
+  byId.preflightKeyInput.value = "sk-mock-secret-12345";
+  await api.runZeroCostPreflight();
+  assert.strictEqual(fetchCalls.length, 1, "Preflight must make exactly one fetch call");
+  assert.strictEqual(fetchCalls[0].url, "https://api.hop-base.com/v1/models");
+  assert.strictEqual(fetchCalls[0].method, "GET");
+  assert.strictEqual(fetchCalls[0].headers.Authorization, "Bearer sk-mock-secret-12345");
+  assert.strictEqual(sessionStorage.getItem("hopbase_arena_api_key"), "sk-mock-secret-12345");
+  for (const v of localStorage.map.values()) {
+    assert(!String(v).includes("sk-mock-secret-12345"), "API key leaked into localStorage");
+  }
+  assert(!byId.preflightResult.innerHTML.includes("sk-mock-secret-12345"), "API key leaked into preflightResult HTML");
+  assert(!byId.preflightStatus.innerHTML.includes("sk-mock-secret-12345"), "API key leaked into preflightStatus HTML");
+  assert(byId.preflightStatus.innerHTML.includes("$0"), "Preflight status must state $0 cost");
+  assert(byId.preflightResult.innerHTML.includes("usage.cost_usd"));
+  assert(byId.preflightResult.innerHTML.includes("Seedance 2.6"));
+  assert(byId.preflightResult.innerHTML.includes("Veo"));
+  assert(byId.preflightResult.innerHTML.includes("In key scope"));
+  assert(byId.preflightResult.innerHTML.includes("Not in key scope"));
+
+  fetchState.failStatus = 401;
+  await api.runZeroCostPreflight();
+  assert(byId.preflightStatus.innerHTML.includes("401"), "401 preflight failure should surface HTTP status");
+  assert(byId.preflightStatus.innerHTML.includes("$0"), "Even failed preflight must state $0 spent");
+
+  const fakeRun = {
+    run_id: "r1",
+    created_at: "2026-12-25T00:00:00+08:00",
+    prompt: "p",
+    sec: 5,
+    res: "1080p",
+    ratio: "16:9",
+    audio: false,
+    blind: false,
+    revealed: true,
+    vote: "left",
+    notes: "ok",
+    slots: {
+      left: { name: "Kling 4.5 Preview", model_id: "kling-v4-5-preview", status: "completed", submitted_at: 1, completed_at: 5001, actual_cost_usd: 1.1029, est_usd: 1.1029, tier: "1080p_silent_noref", task_id: "t1" },
+      right: { name: "Kling 4.0", model_id: "kling-v4", status: "failed", submitted_at: 1, completed_at: 4001, actual_cost_usd: 0, est_usd: 2.2059, tier: "1080p_silent_noref", task_id: "t2" },
+    },
+  };
+  const md = api.buildMarkdownScorecard(fakeRun);
+  assert(md.includes("usage.cost_usd"));
+
+  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key)\n");
+}
+
+function dumpSnippets(outPath) {
+  const { api } = loadArena();
+  const items = [];
+  for (const m of api.CATALOG.models) {
+    for (const cfg of [
+      { res: "1080p", audio: false, sec: 10 },
+      { res: "480p", audio: true, sec: 5 },
+      { res: "720p", audio: false, sec: 5 },
+    ]) {
+      const spec = api.resolveSpec(m, cfg.res, cfg.audio, cfg.sec, null);
+      const payload = api.buildPayload(m, spec, "Mock test prompt for " + m.id, "16:9", cfg.audio);
+      items.push({
+        kind: "video",
+        id: m.id,
+        protocol: m.protocol,
+        submit_endpoint: m.submit_endpoint,
+        poll_endpoint: m.poll_endpoint,
+        payload,
+        code: api.buildPython(m, payload),
+      });
+    }
+  }
+  for (const rm of api.RELATED_MODELS) {
+    const payload = api.buildSpotlightPayload(rm, "Mock spotlight prompt");
+    items.push({
+      kind: "spotlight",
+      id: rm.id,
+      protocol: rm.protocol,
+      submit_endpoint: rm.submit_endpoint,
+      poll_endpoint: rm.poll_endpoint,
+      payload,
+      code: api.buildSpotlightPython(rm, payload),
+    });
+  }
+  fs.writeFileSync(outPath, JSON.stringify(items, null, 2), "utf8");
+  process.stdout.write("Dumped " + items.length + " snippets to " + outPath + "\n");
+}
+
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  if (args[0] === "--dump-snippets") {
+    if (!args[1]) {
+      console.error("--dump-snippets requires an output file path");
+      process.exit(2);
+    }
+    dumpSnippets(args[1]);
+  } else {
+    runTests().catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+  }
+}
+
+module.exports = { loadArena };

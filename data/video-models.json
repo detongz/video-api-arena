@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "fetched_at": "2026-12-21T05:14:55Z",
+  "fetched_at": "2026-12-25T00:58:06+08:00",
   "source_url": "https://api.hop-base.com/api/v1/models/pricing",
   "llms_txt_url": "https://hop-base.com/llms.txt",
   "llms_txt_verified_at": "2026-12-17",
   "api_base": "https://api.hop-base.com",
-  "model_count": 38,
+  "model_count": 39,
   "models": [
     {
       "id": "doubao-seedance-2-0-260128-a",
@@ -772,9 +772,36 @@
       "submit_endpoint": "/v1/video/generate",
       "poll_endpoint": "/v1/video/tasks/{task_id}",
       "text_to_video_ready": true,
-      "duration_min": 5,
-      "duration_max": 15,
-      "notes": "Kling 4.0 via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}. Per-second list pricing; 24h signed output URLs."
+      "duration_min": 3,
+      "duration_max": 30,
+      "notes": "Kling 4.0: 3-30s, 720p/1080p, always outputs sound (audio flag does not change price). T2V + first-frame I2V only. Via POST /v1/video/generate -> GET /v1/video/tasks/{task_id}; reconcile actual charge via usage.cost_usd."
+    },
+    {
+      "id": "kling-v4-5-preview",
+      "name": "Kling 4.5 Preview",
+      "platform": "kling",
+      "vendor": "kling",
+      "series": "kling-4",
+      "family": "Kuaishou Kling",
+      "price_unit": "second",
+      "rates": {
+        "1080p_audio_noref": 0.22058823529411764,
+        "1080p_silent_noref": 0.22058823529411764,
+        "480p_audio_noref": 0.05882352941176471,
+        "480p_silent_noref": 0.05882352941176471
+      },
+      "default_tier": "1080p_silent_noref",
+      "supported_resolutions": [
+        "480p",
+        "1080p"
+      ],
+      "protocol": "kling",
+      "submit_endpoint": "/v1/video/generate",
+      "poll_endpoint": "/v1/video/tasks/{task_id}",
+      "text_to_video_ready": true,
+      "duration_min": 3,
+      "duration_max": 45,
+      "notes": "Kling 4.5 Preview: 3-45s (default 5s), 480p draft / 1080p (default; no 720p tier), always outputs sound (audio flag does not change price). T2V + first/last-frame I2V only (no shots/reference video). Per-second list billing; reconcile actual charge via usage.cost_usd."
     },
     {
       "id": "kling-v4-flash",
@@ -1097,5 +1124,160 @@
       "duration_max": 15,
       "notes": "Self-hosted Lite deployment of open H3 base model: 4-15s (5-15s at 480P), resolution 480P/768P/2K, ratio must be 16:9 or 9:16. 24h signed output URLs."
     }
-  ]
+  ],
+  "related_model_count": 4,
+  "related_models": [
+    {
+      "id": "gpt-image-2.6-flare",
+      "name": "GPT Image 2.6 Flare",
+      "platform": "openai",
+      "category": "image",
+      "vendor": "openai",
+      "context_window": 32000,
+      "price_unit": "token",
+      "input": 5,
+      "cached_input": 1.25,
+      "output": 30,
+      "image_tiers": null,
+      "protocol": "openai_image",
+      "family_label": "OpenAI GPT Image 2.6",
+      "submit_endpoint": "/v1/images/generations",
+      "poll_endpoint": "/v1/images/tasks?task_id={task_id}",
+      "alt_endpoints": [
+        "/v1/images/edits (editing with image; optional markup on 2.6)"
+      ],
+      "async_supported": true,
+      "key_group": "GPT Image (all models)",
+      "highlights": [
+        "Flare (speed-focused); official list price same as 2.5.",
+        "size: 'auto' or WIDTHxHEIGHT (sides multiple of 16, <=3840, ratio <=3:1, 655360-8294400 px); 1K/2K/4K shorthands rejected with 400.",
+        "quality: auto/low/medium/high/xhigh/max; complexity (2.6 only): low/medium/high (default high).",
+        "Always returns b64_json (omit response_format); svg requires n=1; gif supports frame_count/frame_duration_ms.",
+        "Sync non-streaming response carries usage.cost_usd; async via 'Prefer: respond-async' header -> GET /v1/images/tasks?task_id=... terminal usage.cost_usd."
+      ],
+      "off_peak": null
+    },
+    {
+      "id": "gpt-image-2.6-sunburst",
+      "name": "GPT Image 2.6 Sunburst",
+      "platform": "openai",
+      "category": "image",
+      "vendor": "openai",
+      "context_window": 32000,
+      "price_unit": "token",
+      "input": 5,
+      "cached_input": 1.25,
+      "output": 30,
+      "image_tiers": null,
+      "protocol": "openai_image",
+      "family_label": "OpenAI GPT Image 2.6",
+      "submit_endpoint": "/v1/images/generations",
+      "poll_endpoint": "/v1/images/tasks?task_id={task_id}",
+      "alt_endpoints": [
+        "/v1/images/edits (editing with image; optional markup on 2.6)"
+      ],
+      "async_supported": true,
+      "key_group": "GPT Image (all models)",
+      "highlights": [
+        "Sunburst (quality/fidelity-focused); official list price same as 2.5.",
+        "size: 'auto' or WIDTHxHEIGHT (sides multiple of 16, <=3840, ratio <=3:1, 655360-8294400 px); 1K/2K/4K shorthands rejected with 400.",
+        "quality: auto/low/medium/high/xhigh/max; complexity (2.6 only): low/medium/high (default high).",
+        "Always returns b64_json (omit response_format); svg requires n=1; gif supports frame_count/frame_duration_ms.",
+        "Sync non-streaming response carries usage.cost_usd; async via 'Prefer: respond-async' header -> GET /v1/images/tasks?task_id=... terminal usage.cost_usd."
+      ],
+      "off_peak": null
+    },
+    {
+      "id": "gemini-nano-banana-3",
+      "name": "Nano Banana 3",
+      "platform": "openai",
+      "category": "image",
+      "vendor": "google",
+      "context_window": 32000,
+      "price_unit": "token",
+      "input": 1.5,
+      "cached_input": 0.075,
+      "output": 30,
+      "image_tiers": {
+        "1k": 0.0336,
+        "2k": 0.0504,
+        "4k": 0.1134,
+        "8k": 0.3402
+      },
+      "protocol": "gemini_image",
+      "family_label": "Google Gemini Image (Nano Banana)",
+      "submit_endpoint": "/v1/images/generations",
+      "poll_endpoint": "/v1/images/tasks?task_id={task_id}",
+      "alt_endpoints": [
+        "/v1/images/edits (Gemini Value (AI Studio) group only; Enterprise group returns 404 — pass image/images on generations)"
+      ],
+      "async_supported": true,
+      "key_group": "Gemini Value (AI Studio) or Gemini Official Direct (Enterprise)",
+      "highlights": [
+        "OpenAI Images-compatible endpoint (/v1/images/generations) — do NOT send Gemini generateContent payloads here.",
+        "size / image_size: 1K / 2K / 4K documented on model card; pricing feed also lists 8k reference rate (general Gemini docs cap n<=1 at 8K).",
+        "Billing differs by group: Gemini Value bills per image delivered and supports /v1/images/edits; Gemini Official Direct (Enterprise) bills by token and returns 404 on /v1/images/edits.",
+        "No mask, no background='transparent', no stream=true; n capped per tier (1K<=10, 2K<=5, 4K<=2).",
+        "Reconcile actual charge via usage.cost_usd (sync body / async terminal task), never pre-run estimates alone."
+      ],
+      "off_peak": null
+    },
+    {
+      "id": "deepseek-v4.1-flash-1017-sg",
+      "name": "DeepSeek V4.1 Flash 1017 (SG)",
+      "platform": "openai",
+      "category": "chat",
+      "vendor": "deepseek",
+      "context_window": 1000000,
+      "price_unit": "token",
+      "input": 0.29411764705882354,
+      "cached_input": 0.0058823529411764705,
+      "output": 1.1764705882352942,
+      "image_tiers": null,
+      "protocol": "deepseek_chat",
+      "family_label": "DeepSeek V4.1 Flash (Singapore)",
+      "submit_endpoint": "/v1/chat/completions",
+      "poll_endpoint": "",
+      "alt_endpoints": [
+        "/v1/responses",
+        "/v1/messages (Anthropic Messages; base URL has no /v1)"
+      ],
+      "async_supported": false,
+      "key_group": "DeepSeek Singapore Data Center",
+      "highlights": [
+        "Served from Singapore data center; '-sg' suffix is part of the exact model ID — never strip or add it.",
+        "Requires DeepSeek Singapore Data Center group on the key (DeepSeek China Data Center group alone returns 404 model_not_found).",
+        "1M context, up to 393,216 max output tokens; streaming, tool calling, reasoning_content, automatic prefix caching.",
+        "Peak list rates shown; off-peak 50% (Mon-Fri outside 09:00-12:00 & 14:00-18:00 UTC+8, plus all weekend). Group's own rate applies on top (see console).",
+        "Non-streaming responses carry usage.cost_usd and X-HopBase-Cost-USD header; streaming SSE omits cost fields — reconcile via console Usage CSV export."
+      ],
+      "off_peak": {
+        "input": 0.14705882352941177,
+        "cached_input": 0.0029411764705882353,
+        "output": 0.5882352941176471,
+        "schedule": "Mon-Fri outside 09:00-12:00 and 14:00-18:00 UTC+8, plus all weekend hours (50% of peak list rate)"
+      }
+    }
+  ],
+  "unavailable_models": [
+    {
+      "label": "Seedance 2.6",
+      "status": "not_listed_on_hopbase",
+      "detail": "HopBase does NOT currently list Seedance 2.6 in its live pricing catalog or llms.txt video matrix as of 2026-12-25. Latest ByteDance video on HopBase is Seedance 2.5 (dreamina-seedance-2-5-260628, doubao-seedance-2-5-260628-a, and 2.5 Flash). Never guess seedance-2-6-* IDs — check GET /v1/models."
+    },
+    {
+      "label": "Google Veo",
+      "status": "not_listed_on_hopbase",
+      "detail": "HopBase does NOT currently list Google Veo (no veo-* model IDs) in its live pricing catalog as of 2026-12-25. Never guess veo-* model IDs or endpoints — discover available models via GET /v1/models."
+    }
+  ],
+  "gateway_facts": {
+    "verified_on": "2026-12-25",
+    "claude_code_base_url": "https://api.hop-base.com",
+    "claude_code_no_v1": true,
+    "hk_sg_no_vpn_claude_code": "Live-tested from Hong Kong / Singapore (HK/SG) on 2026-12-25: Claude Code connects directly to https://api.hop-base.com (root URL, NO /v1 suffix) without VPN.",
+    "free_preflight": "GET https://api.hop-base.com/v1/models costs $0 (read-only model discovery; never creates tasks or consumes generation tokens). Unauthenticated calls return 401 missing_api_key.",
+    "cost_reconciliation": "Reconcile actual spend with usage.cost_usd (USD deducted; usage.cost in CNY). Present on non-streaming chat/image/Anthropic responses (also X-HopBase-Cost-USD header) and terminal async task queries only (absent while running). Streaming SSE omits cost fields — use console Usage CSV (official cost x discount / exchange rate = charged amount).",
+    "unavailable_honesty": "HopBase does not list Seedance 2.6 or Google Veo in the 2026-12-25 live pricing catalog."
+  }
 }
