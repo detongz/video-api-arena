@@ -910,6 +910,7 @@
         <span class="brand-pill"><!-- SYNC:COUNT_START -->39<!-- SYNC:COUNT_END --> Live Models</span>
       </a>
       <nav class="nav-links" aria-label="Ecosystem navigation">
+        <a href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral">Try HopBase ↗</a>
         <a href="https://detongz.github.io/video-api-cost-calculator/" target="_blank" rel="noopener">Cost Calculator</a>
         <a href="https://github.com/detongz/hopbase-api-skill" target="_blank" rel="noopener">Agent Skill</a>
         <a href="https://github.com/detongz/llm-gateway-429-bench" target="_blank" rel="noopener">429 Bench</a>
@@ -935,8 +936,7 @@
       </div>
 
       <div class="live-key-cta" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:20px;">
-        <a class="btn btn-primary" href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=arena_result" target="_blank" rel="sponsored noopener" style="text-decoration:none;">Get a HopBase API key for live runs</a>
-        <a class="btn" href="https://api.hop-base.com/login" target="_blank" rel="noopener" style="text-decoration:none;">Standard sign-in</a>
+        <a class="btn btn-primary" href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral" style="text-decoration:none;">Get a HopBase API key for live runs</a>
         <span style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;max-width:680px;">Disclosure: the partner link may earn the maintainer a referral commission or credit from HopBase at no extra cost to you (prices unchanged). Read-only <code>GET /v1/models</code> self-check costs <strong>$0</strong>; paid top-ups showed a $10 minimum (<strong>$10 (~$10.67 w/ card fee)</strong>, i.e. $0.67 card fee in a Dec 23, 2026 preview — check your console).</span>
       </div>
 
@@ -1629,8 +1629,8 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a>, snapshot <!-- SYNC:DATE_START -->2026-12-25<!-- SYNC:DATE_END -->).
         Async API endpoints and request shapes are verified against <a href="https://hop-base.com/llms.txt" target="_blank" rel="noopener">hop-base.com/llms.txt</a> (doc version 2026-12-17, re-checked <!-- SYNC:DATE_START -->2026-12-25<!-- SYNC:DATE_END -->) and <a href="https://hop-base.com/en/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a>. Reconcile real charges via <code>usage.cost_usd</code>.
         This tool contains <strong>zero fabricated latency benchmarks or synthetic video samples</strong>.
-        If you sign up for HopBase via our disclosed partner referral link (<a href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign=github_tools_oss&utm_content=arena_footer" target="_blank" rel="sponsored noopener">api.hop-base.com/login?inv=d8cb8ays</a>), the maintainer may earn a referral commission or credit from HopBase at no extra cost to you (prices unchanged); you can always inspect pricing directly at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a> or sign in without a referral code at <a href="https://api.hop-base.com/login" target="_blank" rel="noopener">api.hop-base.com/login</a>. Minimum top-up notice: <strong>$10 (~$10.67 w/ card fee)</strong>.
-        Cost estimates and BYOK runs count generation charges only and exclude account deposits and card fees: in a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 in credit; amounts and other payment methods vary by account — check the <a href="https://api.hop-base.com/plugins/payment-epay/recharge" target="_blank" rel="noopener">live top-up page</a> before paying).
+        If you sign up for HopBase via our disclosed partner referral link (<a href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral">api.hop-base.com/login?inv=d8cb8ays</a>), the maintainer may earn a referral commission or credit from HopBase at no extra cost to you (prices unchanged); you can always inspect pricing directly at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a> or use our <a href="https://api.hop-base.com/login" target="_blank" rel="noopener" data-clean-link="1">clean link without referral code</a>. Minimum top-up notice: <strong>$10 (~$10.67 w/ card fee)</strong>.
+        Cost estimates and BYOK runs count generation charges only and exclude account deposits and card fees: in a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 in credit; amounts and other payment methods vary by account — check the live top-up page in your console before paying).
         Released under the MIT License.
       </div>
     </div>
@@ -3146,7 +3146,103 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       $("ratioSelect").value = state.ratio;
     }
 
+    const CTA_CANONICAL_URL = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena";
+    const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "idea", "hook"];
+    const FIRST_TOUCH_STORAGE_KEY = "first_touch";
+
+    function getAttributionStorage() {
+      try {
+        if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
+      } catch (_e) {}
+      try {
+        if (typeof localStorage !== "undefined") return localStorage;
+      } catch (_e) {}
+      return null;
+    }
+
+    function parseAttributionFromSearch(search) {
+      const params = new URLSearchParams(search || "");
+      const out = {};
+      for (const k of ATTRIBUTION_KEYS) {
+        const raw = params.get(k);
+        const v = raw === null ? "" : String(raw).replace(/^\s+|\s+$/g, "");
+        out[k] = v ? v.slice(0, 200) : "unknown";
+      }
+      return out;
+    }
+
+    function normalizeStoredTouch(obj) {
+      const out = {};
+      for (const k of ATTRIBUTION_KEYS) {
+        const v = obj && obj[k] !== undefined && obj[k] !== null ? String(obj[k]) : "";
+        out[k] = v ? v : "unknown";
+      }
+      return out;
+    }
+
+    function resolveFirstTouch(search, storage) {
+      let existingRaw = null;
+      if (storage) {
+        try { existingRaw = storage.getItem(FIRST_TOUCH_STORAGE_KEY); } catch (_e) { existingRaw = null; }
+      }
+      if (existingRaw) {
+        try {
+          const parsed = JSON.parse(existingRaw);
+          if (parsed && typeof parsed === "object") {
+            return normalizeStoredTouch(parsed);
+          }
+        } catch (_e) {}
+      }
+      const fresh = parseAttributionFromSearch(search);
+      if (storage) {
+        try { storage.setItem(FIRST_TOUCH_STORAGE_KEY, JSON.stringify(fresh)); } catch (_e) {}
+      }
+      return fresh;
+    }
+
+    function buildCtaHref(touch) {
+      const t = normalizeStoredTouch(touch);
+      const defaults = { utm_source: "github_pages", utm_medium: "tool", utm_campaign: "video_api_arena" };
+      const params = new URLSearchParams();
+      for (const k of ["utm_source", "utm_medium", "utm_campaign"]) {
+        params.set(k, t[k] && t[k] !== "unknown" ? t[k] : defaults[k]);
+      }
+      for (const k of ["utm_content", "idea", "hook"]) {
+        if (t[k] && t[k] !== "unknown") params.set(k, t[k]);
+      }
+      return CTA_CANONICAL_URL.split("?")[0] + "?inv=d8cb8ays&" + params.toString();
+    }
+
+    function updateCtaLinks(touch) {
+      const nextHref = buildCtaHref(touch);
+      const nodes = document.querySelectorAll('a[href*="api.hop-base.com/login"]');
+      let updated = 0;
+      for (let i = 0; i < nodes.length; i++) {
+        const current = nodes[i].getAttribute("href") || "";
+        if (current.indexOf("inv=") !== -1 || nodes[i].getAttribute("data-cta") === "referral") {
+          nodes[i].setAttribute("href", nextHref);
+          const rel = nodes[i].getAttribute("rel") || "";
+          if (rel.indexOf("sponsored") === -1) {
+            nodes[i].setAttribute("rel", (rel + " sponsored noopener").replace(/^\s+|\s+$/g, ""));
+          }
+          updated++;
+        }
+      }
+      return updated;
+    }
+
+    window.ArenaAttribution = {
+      CTA_CANONICAL_URL,
+      ATTRIBUTION_KEYS,
+      FIRST_TOUCH_STORAGE_KEY,
+      parseAttributionFromSearch,
+      resolveFirstTouch,
+      buildCtaHref,
+      updateCtaLinks,
+    };
+
     function init() {
+      updateCtaLinks(resolveFirstTouch(window.location.search || "", getAttributionStorage()));
       initFromUrl();
       populateModelSelects();
       syncSegmentUI();
@@ -3197,6 +3293,13 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       extractPollInfo,
       buildMarkdownScorecard,
       apiRequest,
+      CTA_CANONICAL_URL,
+      ATTRIBUTION_KEYS,
+      FIRST_TOUCH_STORAGE_KEY,
+      parseAttributionFromSearch,
+      resolveFirstTouch,
+      buildCtaHref,
+      updateCtaLinks,
     };
 
     init();

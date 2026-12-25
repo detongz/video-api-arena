@@ -290,7 +290,7 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
         bad_home_inv = "hop-base.com" + "/?inv="
         bad_dbl_login = "/" + "/login"
         bad_login_user = "misha" + "netizen"
-        allowed_inv_prefix = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github&utm_medium=tool&utm_campaign="
+        allowed_inv_prefix = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign="
 
         exts = {".md", ".html", ".py", ".json", ".js", ".svg"}
         for p in REPO_ROOT.rglob("*"):
@@ -315,6 +315,119 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
             self.assertIn("Veo", t)
             self.assertIn('ANTHROPIC_BASE_URL="https://api.hop-base.com"', t)
             self.assertNotIn('ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"', t)
+
+
+class CtaReferralLinkTests(unittest.TestCase):
+    CANONICAL = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena"
+
+    def _parse_anchors(self, html_text):
+        from html.parser import HTMLParser
+
+        class AnchorParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.items = []
+                self._cur = None
+
+            def handle_starttag(self, tag, attrs):
+                if tag.lower() == "a":
+                    self._cur = [dict(attrs), ""]
+
+            def handle_data(self, data):
+                if self._cur is not None:
+                    self._cur[1] += data
+
+            def handle_endtag(self, tag):
+                if tag.lower() == "a" and self._cur is not None:
+                    self.items.append((self._cur[0], self._cur[1].strip()))
+                    self._cur = None
+
+        p = AnchorParser()
+        p.feed(html_text)
+        return p.items
+
+    def test_zero_forbidden_patterns_and_no_recharge_links(self):
+        bad_home_inv = "hop-base.com" + "/?inv="
+        bad_dbl_login = "/" + "/login"
+        for ext in ("*.html", "*.js", "*.md"):
+            for p in REPO_ROOT.rglob(ext):
+                if ".git" in p.parts or "__pycache__" in p.parts:
+                    continue
+                t = p.read_text(encoding="utf-8")
+                rel = str(p.relative_to(REPO_ROOT))
+                self.assertEqual(t.count(bad_home_inv), 0, rel)
+                self.assertEqual(t.count(bad_dbl_login), 0, rel)
+        for rel in ("index.html", "README.md"):
+            t = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("/plugins/payment", t, rel)
+            self.assertNotIn("payment-epay/recharge", t, rel)
+            for attrs, _ in self._parse_anchors(t):
+                href = attrs.get("href", "")
+                self.assertNotIn("recharge", href.lower(), "Recharge link in " + rel + ": " + href)
+
+    def test_main_ctas_all_carry_inv_and_exactly_one_clean_link(self):
+        import urllib.parse
+
+        html = HTML_PATH.read_text(encoding="utf-8")
+        anchors = self._parse_anchors(html)
+
+        clean_links = []
+        referral_links = []
+        marked_ctas = []
+        for attrs, text in anchors:
+            href = attrs.get("href", "")
+            cls = (attrs.get("class") or "").split()
+            rel = (attrs.get("rel") or "").split()
+            parsed = urllib.parse.urlparse(href)
+            if parsed.hostname == "api.hop-base.com" and parsed.path == "/login":
+                if not parsed.query:
+                    clean_links.append((attrs, text))
+                    self.assertEqual(attrs.get("href"), "https://api.hop-base.com/login")
+                    self.assertEqual(text, "clean link without referral code")
+                    self.assertEqual(attrs.get("data-clean-link"), "1")
+                    self.assertNotIn("sponsored", rel)
+                    self.assertNotIn("btn", cls)
+                    continue
+                qs = urllib.parse.parse_qs(parsed.query)
+                referral_links.append((attrs, text))
+                self.assertEqual(qs.get("inv"), ["d8cb8ays"], href)
+                self.assertEqual(qs.get("utm_source"), ["github_pages"], href)
+                self.assertEqual(qs.get("utm_medium"), ["tool"], href)
+                self.assertEqual(qs.get("utm_campaign"), ["video_api_arena"], href)
+                self.assertEqual(href, self.CANONICAL, href)
+                self.assertIn("sponsored", rel)
+                self.assertIn("noopener", rel)
+                if attrs.get("data-cta") == "referral":
+                    marked_ctas.append(attrs)
+
+        self.assertEqual(len(clean_links), 1, "Expected exactly 1 clean disclosure link")
+        self.assertGreaterEqual(len(marked_ctas), 2, "Expected top and main CTA buttons marked with data-cta")
+        self.assertGreaterEqual(len(referral_links), 3, "Top nav, hero button and footer referral links expected")
+
+        for attrs, _ in anchors:
+            cls = (attrs.get("class") or "").split()
+            href = attrs.get("href", "")
+            if "btn" in cls and href.startswith("http"):
+                self.assertIn("inv=d8cb8ays", href, "External .btn link missing inv: " + href)
+
+        self.assertEqual(html.count('href="https://api.hop-base.com/login"'), 1)
+        self.assertIn('data-cta="referral"', html)
+        self.assertIn("first_touch", html)
+        self.assertIn("resolveFirstTouch", html)
+        self.assertIn("updateCtaLinks", html)
+
+    def test_readme_ctas_canonical_and_no_bare_login(self):
+        import urllib.parse
+
+        readme = README_PATH.read_text(encoding="utf-8")
+        self.assertGreaterEqual(readme.count(self.CANONICAL), 2)
+        self.assertNotIn('href="https://api.hop-base.com/login"', readme)
+        bare_login_urls = re.findall(r"https://api\.hop-base\.com/login(?![\w?&])", readme)
+        self.assertEqual(bare_login_urls, [], "README must not contain bare /login URLs")
+        for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", readme):
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            self.assertEqual(qs.get("inv"), ["d8cb8ays"], url)
+            self.assertEqual(url, self.CANONICAL, url)
 
 
 class SnippetCompileAndMockExecutionTests(unittest.TestCase):

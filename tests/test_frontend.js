@@ -326,7 +326,70 @@ async function runTests() {
   const md = api.buildMarkdownScorecard(fakeRun);
   assert(md.includes("usage.cost_usd"));
 
-  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key)\n");
+  assert.deepStrictEqual(Array.from(api.ATTRIBUTION_KEYS), ["utm_source", "utm_medium", "utm_campaign", "utm_content", "idea", "hook"]);
+  assert.strictEqual(api.FIRST_TOUCH_STORAGE_KEY, "first_touch");
+  assert.strictEqual(api.CTA_CANONICAL_URL, "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena");
+
+  const ftStore = createStorage();
+  const first = api.resolveFirstTouch("?utm_source=twitter&utm_medium=social&utm_campaign=launch&idea=vid&hook=cheap", ftStore);
+  assert.strictEqual(first.utm_source, "twitter");
+  assert.strictEqual(first.utm_content, "unknown");
+  assert.strictEqual(first.idea, "vid");
+  assert(ftStore.getItem("first_touch"), "first_touch must be persisted to localStorage");
+
+  const second = api.resolveFirstTouch("?utm_source=google&utm_medium=cpc", ftStore);
+  assert.strictEqual(second.utm_source, "twitter", "first_touch must not be overwritten by later URL params");
+  assert.strictEqual(second.utm_medium, "social", "first_touch must not be overwritten by later URL params");
+  assert.strictEqual(ftStore.writes.length, 1, "localStorage first_touch must be written exactly once");
+
+  const emptyStore = createStorage();
+  const anon = api.resolveFirstTouch("", emptyStore);
+  for (const k of api.ATTRIBUTION_KEYS) {
+    assert.strictEqual(anon[k], "unknown", "Missing param " + k + " must default to unknown");
+  }
+  assert.strictEqual(api.buildCtaHref(anon), api.CTA_CANONICAL_URL, "No-param CTA href must equal canonical URL");
+
+  const badStore = createStorage();
+  badStore.setItem("first_touch", "{not-valid-json");
+  const recovered = api.resolveFirstTouch("?utm_source=devto", badStore);
+  assert.strictEqual(recovered.utm_source, "devto", "Corrupted stored JSON must recover from current URL params");
+
+  const trimmed = api.parseAttributionFromSearch("?utm_source=%20%20abc%20%20&utm_campaign=" + "x".repeat(250));
+  assert.strictEqual(trimmed.utm_source, "abc");
+  assert.strictEqual(trimmed.utm_campaign.length, 200);
+
+  const dynHref = api.buildCtaHref(first);
+  const dynParams = new URLSearchParams(dynHref.split("?")[1]);
+  assert(dynHref.startsWith(api.CTA_CANONICAL_URL.split("?")[0] + "?inv=d8cb8ays&"));
+  assert.strictEqual(dynParams.get("inv"), "d8cb8ays");
+  assert.strictEqual(dynParams.get("utm_source"), "twitter");
+  assert.strictEqual(dynParams.get("utm_medium"), "social");
+  assert.strictEqual(dynParams.get("utm_campaign"), "launch");
+  assert.strictEqual(dynParams.get("idea"), "vid");
+  assert.strictEqual(dynParams.get("hook"), "cheap");
+  assert(!dynParams.has("utm_content"), "unknown utm_content should not be appended");
+  const badHomeInv = "hop-base.com" + "/?inv=";
+  const badDblLogin = "/" + "/login";
+  assert(!dynHref.includes(badHomeInv), "CTA href must never use homepage inv link");
+  assert(!dynHref.includes(badDblLogin), "CTA href must never contain double-slash login");
+
+  function makeAnchor(href, extraAttrs) {
+    const attrs = Object.assign({ href: href }, extraAttrs || {});
+    return {
+      getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; },
+      setAttribute(k, v) { attrs[k] = String(v); },
+    };
+  }
+  const ctaNode = makeAnchor(api.CTA_CANONICAL_URL, { "data-cta": "referral", rel: "sponsored noopener" });
+  const cleanNode = makeAnchor("https://api.hop-base.com/login", { "data-clean-link": "1", rel: "noopener" });
+  env.sandbox.document.querySelectorAll = (sel) => (String(sel).includes("api.hop-base.com/login") ? [ctaNode, cleanNode] : []);
+  const updatedCount = api.updateCtaLinks(first);
+  assert.strictEqual(updatedCount, 1, "updateCtaLinks must update only referral CTA links");
+  assert.strictEqual(ctaNode.getAttribute("href"), dynHref, "Referral CTA must receive first_touch href");
+  assert(ctaNode.getAttribute("href").includes("inv=d8cb8ays"));
+  assert.strictEqual(cleanNode.getAttribute("href"), "https://api.hop-base.com/login", "Clean disclosure link must stay untouched");
+
+  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key), first_touch & CTA attribution\n");
 }
 
 function dumpSnippets(outPath) {
