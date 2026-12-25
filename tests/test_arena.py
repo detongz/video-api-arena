@@ -316,6 +316,28 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
             self.assertIn('ANTHROPIC_BASE_URL="https://api.hop-base.com"', t)
             self.assertNotIn('ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"', t)
 
+    def test_real_integration_proofs_section(self):
+        html = HTML_PATH.read_text(encoding="utf-8")
+        self.assertIn('<section class="panel" id="proofs" aria-label="3 Real Integration Proofs">', html)
+        for marker in ('id="proofAntiDoubleBilling"', 'id="proofGptImageMigration"', 'id="proofHkSgClaudeDeepseek"'):
+            self.assertIn(marker, html)
+        self.assertIn("https://github.com/detongz/seedance-2-5-safe-polling", html)
+        self.assertIn("21/21 mock tests passing", html)
+        self.assertIn("Seedance 2.5 / Kling 4.5", html)
+        self.assertIn("GPT Image 1.5 → 2.6", html)
+        self.assertIn(">40s fake HTTP 200", html)
+        self.assertIn("Claude Code + DeepSeek V4.1 SG", html)
+        self.assertIn("$0 GET /v1/models", html)
+        self.assertIn('id="copySafePollVerifyBtn"', html)
+        self.assertIn('id="copyGptImage26Btn"', html)
+        self.assertIn('id="copyClaudeDsSgBtn"', html)
+        self.assertEqual(html.count("recharge"), 0)
+        for card_id in ("proofAntiDoubleBilling", "proofGptImageMigration", "proofHkSgClaudeDeepseek"):
+            seg = html.split('id="%s"' % card_id, 1)[1].split("</article>", 1)[0]
+            for label in ("真痛点", "源码", "可核账单"):
+                self.assertIn(label, seg, "%s missing %s" % (card_id, label))
+            self.assertIn("usage.cost_usd", seg)
+
 
 class CtaReferralLinkTests(unittest.TestCase):
     CANONICAL = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena"

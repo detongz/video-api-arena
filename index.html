@@ -881,8 +881,54 @@
       transform: translateY(0);
     }
 
+    /* 3 Real Integration Proofs */
+    .proofs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+    .proof-card h3 {
+      margin: 6px 0 0;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    .proof-part {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .proof-part p { margin: 5px 0 0; }
+    .proof-part ol { margin: 6px 0 0 20px; padding: 0; }
+    .proof-part li { margin-bottom: 5px; }
+    .proof-label {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .proof-label.bill { color: var(--green); }
+    .proof-label.src { color: var(--purple); }
+    .proof-link { font-weight: 600; overflow-wrap: anywhere; }
+    .proof-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+
     /* Responsive Breakpoints */
     @media (max-width: 960px) {
+      .proofs-grid { grid-template-columns: 1fr; }
       .two-col { grid-template-columns: 1fr; }
       .params-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .delta-strip { grid-template-columns: 1fr; }
@@ -910,6 +956,7 @@
         <span class="brand-pill"><!-- SYNC:COUNT_START -->39<!-- SYNC:COUNT_END --> Live Models</span>
       </a>
       <nav class="nav-links" aria-label="Ecosystem navigation">
+        <a href="#proofs">Proofs</a>
         <a href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral">Try HopBase ↗</a>
         <a href="https://detongz.github.io/video-api-cost-calculator/" target="_blank" rel="noopener">Cost Calculator</a>
         <a href="https://github.com/detongz/hopbase-api-skill" target="_blank" rel="noopener">Agent Skill</a>
@@ -961,6 +1008,155 @@
         <button type="button" class="preset-btn" data-a="dreamina-seedance-2-5-260628" data-b="MiniMax-H3" data-sec="10" data-res="720p">Seedance 2.5 vs Hailuo H3</button>
         <button type="button" class="preset-btn" data-a="dreamina-seedance-2-5-flash-261115" data-b="kling-v3" data-sec="5" data-res="720p">Seedance 2.5 Flash vs Kling 3.0</button>
         <button type="button" class="preset-btn" data-a="wan3.0-video" data-b="happyhorse-1.1-t2v" data-sec="10" data-res="1080p">Wan 3.0 vs HappyHorse 1.1</button>
+      </div>
+    </section>
+
+    <!-- 3 REAL INTEGRATION PROOFS: PAIN -> SOURCE -> VERIFIABLE BILL (NO FABRICATED CUSTOMER CASES) -->
+    <section class="panel" id="proofs" aria-label="3 Real Integration Proofs">
+      <h2 class="panel-title">
+        <span>3 Real Integration Proofs</span>
+        <span class="badge badge-green">Pain (真痛点) → Source (源码) → Verifiable Bill (可核账单) · Checked 2026-12-25</span>
+      </h2>
+      <p class="mono-sub" style="margin:0 0 14px;line-height:1.6;">
+        Real integration failure modes verified on <strong>2026-12-25</strong> against the live public pricing feed, official <code>llms-full.txt</code> contract, and runnable open-source code.
+        <strong>No fabricated customer names, fake testimonials, or invented paid invoices</strong> — list prices below are official pre-run references; your actual charge is always <code>usage.cost_usd</code> times your key group rate.
+      </p>
+
+      <div class="proofs-grid">
+        <!-- Card 1: Anti-double-billing -->
+        <article class="proof-card" id="proofAntiDoubleBilling" aria-label="Anti-double-billing proof for Seedance 2.5 and Kling 4.5">
+          <div>
+            <span class="badge badge-cyan">Proof 1 · Anti-Double-Billing 防重计费</span>
+            <h3>Seedance 2.5 / Kling 4.5 Blind-Retry 2× Billing Trap</h3>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label">真痛点 · Pain Point</span>
+            <p>
+              Both Seedance 2.5 and <code>kling-v4-5-preview</code> (Kling 4.5 Preview) submit to <code>POST /v1/video/generate</code>.
+              If your client read-timeout fires after the server accepted the job, <strong>video tasks cannot be cancelled</strong>. Re-POSTing blindly creates a second, separately billed task — official docs: <em>"every resubmission is another billed task"</em>.
+            </p>
+            <p>
+              List-price exposure: Kling 4.5 Preview <code>1080p</code> is <code>$0.2206/s</code> (5s = <strong>$1.103</strong> list; a blind 2× resubmit = <strong>$2.206</strong> list). Seedance 2.5 with <code>duration: -1</code> also pre-authorizes up to 30s of balance. Polling <code>GET</code> costs <strong>$0</strong>.
+            </p>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label src">源码 · Source Code</span>
+            <p>
+              Open-source zero-dependency client:
+              <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling" target="_blank" rel="noopener">https://github.com/detongz/seedance-2-5-safe-polling</a><br>
+              Verified 21/21 mock tests passing (re-run from <code>main</code> via stdlib <code>unittest</code> on 2026-12-25: <code>Ran 21 tests … OK</code>). Scope note: this client targets Seedance 2.5 model IDs; Kling 4.5 shares the same async submit/poll paths and is protected in this Arena's Mode 2 by <code>localStorage</code> task-ID resume instead of re-POSTing.
+            </p>
+            <ul style="margin:5px 0 0 18px;padding:0;">
+              <li><code>submit_once()</code> raises <code>SingleSubmitGuardError</code> on a 2nd POST; never auto-POSTs on timeout, 429, or 5xx.</li>
+              <li>Recovers task ID via free <code>GET /v1/video/tasks</code> diff; <code>--resume-task-id</code> polls with <strong>0 POSTs</strong>.</li>
+            </ul>
+<pre><code id="safePollVerifySnippet">git clone https://github.com/detongz/seedance-2-5-safe-polling.git
+cd seedance-2-5-safe-polling
+python3 -m unittest discover -s tests -v</code></pre>
+            <div class="proof-actions">
+              <button type="button" class="btn-mini" id="copySafePollVerifyBtn">Copy 21-Test Verify Commands</button>
+            </div>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label bill">可核账单 · Verifiable Bill</span>
+            <p>
+              On terminal <code>GET /v1/video/tasks/{task_id}</code>, sum root <strong><code>usage.cost_usd</code></strong> (USD actually deducted) per <code>task_id</code> — not <code>usage.cost</code> (CNY, fixed 6.8 FX) and not <code>completion_tokens</code>. Unbilled <code>failed</code> tasks report <code>0</code>; cross-check the task list in Console → Usage CSV so N tasks = N charges, never 2× for 1 job.
+            </p>
+          </div>
+        </article>
+
+        <!-- Card 2: GPT Image migration & >40s fake 200 -->
+        <article class="proof-card" id="proofGptImageMigration" aria-label="GPT Image 1.5 to 2.6 migration and usage.cost_usd reconciliation">
+          <div>
+            <span class="badge badge-cyan">Proof 2 · Migration Debug 迁移排错</span>
+            <h3>GPT Image 1.5 → 2.6 Retirement &amp; >40s fake HTTP 200</h3>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label">真痛点 · Pain Point</span>
+            <p>
+              Live check on 2026-12-25: <code>gpt-image-1.5</code> is <strong>absent</strong> from HopBase's public pricing feed and GPT Image model table (0 matches). Under the official retirement policy, removed IDs drop out of <code>GET /v1/models</code> and return <strong><code>404 model_not_found</code></strong>. Replacement: <code>gpt-image-2.6-flare</code> (speed) or <code>gpt-image-2.6-sunburst</code> (fidelity), $5 / $1.25 cached / $30 per 1M tok list, key group <code>GPT Image (all models)</code>.
+            </p>
+            <p>
+              Two client breakers on 2.6: <code>size: "1K"</code> returns <strong>400</strong> (use <code>"auto"</code> or <code>WIDTHxHEIGHT</code>), and responses always return <code>b64_json</code> (omit <code>response_format</code>). Worse is the <strong>&gt;40s fake HTTP 200</strong> behavior: past ~40s the server sends HTTP <code>200</code> headers + whitespace keep-alives, so <strong>status stays 200 even if generation fails</strong>.
+            </p>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label src">源码 · Source Code</span>
+            <p>
+              Verified contract: <a class="proof-link" href="https://hop-base.com/en/docs/media/gpt-image" target="_blank" rel="noopener">official GPT Image doc</a> (read timeout ≥ 300s, check body <code>error</code>, not status). Try the exact 2.6 payload &amp; runner in this page's <a class="proof-link" href="#spotlight">Cross-Modality Spotlight</a> (select <code>gpt-image-2.6-flare</code> / <code>gpt-image-2.6-sunburst</code>).</p>
+<pre><code id="gptImage26Snippet">curl -sS --max-time 300 https://api.hop-base.com/v1/images/generations \
+  -H "Authorization: Bearer $HOPBASE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-image-2.6-flare","prompt":"A ceramic mug on oak","size":"1024x1024"}' \
+  -o resp.json
+python3 -c 'import json;d=json.load(open("resp.json"));u=d.get("usage") or {};print("error:",d.get("error"),"b64:",bool(d.get("data")),"cost_usd:",u.get("cost_usd"))'</code></pre>
+            <div class="proof-actions">
+              <button type="button" class="btn-mini" id="copyGptImage26Btn">Copy 2.6 Safe cURL + Bill Check</button>
+            </div>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label bill">可核账单 · 3-Step <code>usage.cost_usd</code> 核账要点</span>
+            <ol>
+              <li><strong>判成功看 body 不看 200：</strong>read timeout ≥ <code>300s</code>; skip leading whitespace keep-alives, parse JSON body, require no <code>error</code> and non-empty <code>data[].b64_json</code>. Past ~40s a failure still has HTTP <code>200</code>.</li>
+              <li><strong>读 body <code>usage.cost_usd</code> 而非 header：</strong>after ~40s headers are already sent, so <code>X-HopBase-Cost-USD</code> carries no charge — read body <strong><code>usage.cost_usd</code></strong> (USD deducted). <code>usage.cost</code> is CNY (<code>currency: "CNY"</code>, 6.8 FX); uncharged errors omit both.</li>
+              <li><strong>异步/SSE 单独对账：</strong>for <code>Prefer: respond-async</code>, read terminal <code>GET /v1/images/tasks?task_id=...</code> <code>usage.cost_usd</code> (absent while running; unbilled fail = <code>0</code>; settled-then-failed = real settled charge; root <code>cost</code> removed). Streaming SSE omits cost fields — reconcile in Console → Usage CSV.</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- Card 3: HK/SG no-VPN Claude Code + DeepSeek V4.1 SG -->
+        <article class="proof-card" id="proofHkSgClaudeDeepseek" aria-label="HK/SG no-VPN Claude Code with DeepSeek V4.1 Singapore setup and zero-dollar check">
+          <div>
+            <span class="badge badge-green">Proof 3 · HK/SG 免 VPN 接入</span>
+            <h3>Claude Code + DeepSeek V4.1 SG (No VPN)</h3>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label">真痛点 · Pain Point</span>
+            <p>
+              Setting <code>ANTHROPIC_BASE_URL</code> with a trailing <code>/v1</code> makes Claude Code request <code>/v1/v1/messages</code> → <strong>HTTP 404</strong>. And calling <code>deepseek-v4.1-flash-1017-sg</code> with a key that only has <code>DeepSeek China Data Center</code> returns <strong><code>404 model_not_found</code></strong> — the key must include <strong><code>DeepSeek Singapore Data Center</code></strong> (any user can add it; keep the <code>-sg</code> suffix).
+            </p>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label src">源码 · Source Code</span>
+            <p>
+              Root address <strong>without <code>/v1</code></strong>: <code>ANTHROPIC_BASE_URL="https://api.hop-base.com"</code> (Anthropic client appends <code>/v1/messages</code> itself). DeepSeek V4.1 SG supports Anthropic Messages natively, so Claude Code connects directly from HK/SG without a VPN (root URL live-tested from HK/SG 2026-12-25; DeepSeek Anthropic support documented in <a class="proof-link" href="https://hop-base.com/en/docs/protocols/deepseek" target="_blank" rel="noopener">DeepSeek protocol doc</a>). One-click copy below combines the $0 GET /v1/models preflight and Claude Code env setup (or use the <a class="proof-link" href="#gatewayPreflight">in-browser $0 check</a>):
+            </p>
+<pre><code id="claudeDsSgSnippet"># $0 GET /v1/models preflight (0 tasks, $0 charge) — confirm SG model in key scope
+curl -sS https://api.hop-base.com/v1/models \
+  -H "Authorization: Bearer $HOPBASE_API_KEY" | python3 -m json.tool | grep deepseek-v4.1-flash-1017-sg
+
+# Claude Code + DeepSeek V4.1 SG (root base URL, NO /v1 suffix)
+export ANTHROPIC_BASE_URL="https://api.hop-base.com"
+export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
+export ANTHROPIC_MODEL="deepseek-v4.1-flash-1017-sg"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-v4.1-flash-1017-sg"
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
+claude</code></pre>
+            <div class="proof-actions">
+              <button type="button" class="btn btn-primary" id="copyClaudeDsSgBtn">Copy $0 Check + Claude Code Setup</button>
+            </div>
+          </div>
+
+          <div class="proof-part">
+            <span class="proof-label bill">可核账单 · Verifiable Bill</span>
+            <p>
+              <code>GET /v1/models</code> is read-only and <strong>$0</strong> (0 generation tokens, 0 tasks, no positive balance required; unauthenticated call returns <code>401 missing_api_key</code>, also $0 — re-verified HTTP 401 on 2026-12-25). Peak list rates are <code>$0.2941</code> in / <code>$0.005882</code> cached / <code>$1.176</code> out per 1M tok; <strong>50% off-peak</strong> applies Mon–Fri outside 09:00–12:00 &amp; 14:00–18:00 UTC+8 plus all weekend (group rate applies on top). Non-streaming calls carry body <code>usage.cost_usd</code>; <strong>Claude Code SSE streaming omits <code>usage.cost_usd</code></strong> — reconcile via Console → Usage CSV (usage-record input tokens exclude cached tokens; cached tokens are billed separately).
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="controls-footer" style="margin-top:14px;">
+        <span class="mono-sub">Need an API key to run live checks? Use the disclosed partner link or run everything above without one.</span>
+        <a class="btn btn-primary" href="https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral" style="text-decoration:none;">Get a HopBase API key</a>
       </div>
     </section>
 
@@ -3124,6 +3320,15 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       }
       if ($("copyPreflightPyBtn")) {
         $("copyPreflightPyBtn").addEventListener("click", () => copyText($("preflightPySnippet").textContent || "", "Copied $0 preflight Python"));
+      }
+      if ($("copySafePollVerifyBtn") && $("safePollVerifySnippet")) {
+        $("copySafePollVerifyBtn").addEventListener("click", () => copyText($("safePollVerifySnippet").textContent || "", "Copied seedance-2-5-safe-polling verify commands"));
+      }
+      if ($("copyGptImage26Btn") && $("gptImage26Snippet")) {
+        $("copyGptImage26Btn").addEventListener("click", () => copyText($("gptImage26Snippet").textContent || "", "Copied GPT Image 2.6 cURL + usage.cost_usd check"));
+      }
+      if ($("copyClaudeDsSgBtn") && $("claudeDsSgSnippet")) {
+        $("copyClaudeDsSgBtn").addEventListener("click", () => copyText($("claudeDsSgSnippet").textContent || "", "Copied $0 GET /v1/models + Claude Code DeepSeek SG setup"));
       }
       document.querySelectorAll("[data-show-spotlight]").forEach((btn) => {
         btn.addEventListener("click", () => {

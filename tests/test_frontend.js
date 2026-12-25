@@ -389,7 +389,25 @@ async function runTests() {
   assert(ctaNode.getAttribute("href").includes("inv=d8cb8ays"));
   assert.strictEqual(cleanNode.getAttribute("href"), "https://api.hop-base.com/login", "Clean disclosure link must stay untouched");
 
-  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key), first_touch & CTA attribution\n");
+  const copiedProofTexts = [];
+  env.sandbox.navigator.clipboard.writeText = async (t) => { copiedProofTexts.push(String(t)); };
+  assert(byId.claudeDsSgSnippet.textContent.includes('ANTHROPIC_BASE_URL="https://api.hop-base.com"'));
+  assert(!byId.claudeDsSgSnippet.textContent.includes('ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"'));
+  assert(byId.claudeDsSgSnippet.textContent.includes("https://api.hop-base.com/v1/models"));
+  assert(byId.claudeDsSgSnippet.textContent.includes("deepseek-v4.1-flash-1017-sg"));
+  assert(byId.gptImage26Snippet.textContent.includes('"model":"gpt-image-2.6-flare"'));
+  assert(byId.gptImage26Snippet.textContent.includes("cost_usd"));
+  assert(byId.safePollVerifySnippet.textContent.includes("https://github.com/detongz/seedance-2-5-safe-polling.git"));
+  await byId.copyClaudeDsSgBtn.click();
+  await byId.copyGptImage26Btn.click();
+  await byId.copySafePollVerifyBtn.click();
+  assert.strictEqual(copiedProofTexts.length, 3, "Each proof copy button must copy its snippet once");
+  assert(copiedProofTexts[0].includes('ANTHROPIC_BASE_URL="https://api.hop-base.com"'));
+  assert(copiedProofTexts[0].includes("https://api.hop-base.com/v1/models"));
+  assert(copiedProofTexts[1].includes("gpt-image-2.6-flare") && copiedProofTexts[1].includes("cost_usd"));
+  assert(copiedProofTexts[2].includes("seedance-2-5-safe-polling"));
+
+  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key), first_touch & CTA attribution, 3 proof copy buttons\n");
 }
 
 function dumpSnippets(outPath) {

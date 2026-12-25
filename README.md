@@ -152,6 +152,37 @@ print("Reconcile any later paid run via usage.cost_usd, never estimates alone.")
 
 ---
 
+## 3 Real Integration Proofs (Pain → Source → Verifiable Bill)
+
+The homepage **3 Real Integration Proofs** block (`#proofs`) packages three real, re-verifiable integration proofs — **no fabricated customer cases, fake testimonials, or invented paid invoices**:
+
+1. **Seedance 2.5 / Kling 4.5 blind-retry 2× billing trap → safe polling source:**
+   - **Pain:** Video tasks cannot be cancelled after server acceptance; blindly re-POSTing `/v1/video/generate` after a socket timeout creates a second billed task. Kling 4.5 Preview (`kling-v4-5-preview`) 1080p list is `$0.2206/s` (5s = `$1.103` list → `$2.206` list if submitted twice at list rate); Seedance 2.5 `duration: -1` pre-authorizes up to 30s. Polling `GET` is `$0`.
+   - **Source:** [`detongz/seedance-2-5-safe-polling`](https://github.com/detongz/seedance-2-5-safe-polling) — zero-dependency Python client with `submit_once()` single-POST guard, free `GET /v1/video/tasks` list-diff recovery, and `--resume-task-id` with 0 POSTs. **21/21 mock tests passing** (re-verified on 2026-12-25 via `unittest`). Client targets Seedance 2.5 IDs; Kling 4.5 uses the same async submit/poll paths and is protected in Arena Mode 2 by `localStorage` task-ID resume.
+   - **Verifiable bill:** Sum root `usage.cost_usd` (USD deducted, not CNY `usage.cost`) on terminal `GET /v1/video/tasks/{task_id}` per `task_id`; unbilled `failed` tasks report `0`.
+2. **GPT Image 1.5 → 2.6 retirement + `>40s fake HTTP 200` → 3-step `usage.cost_usd` reconciliation:**
+   - **Pain:** `gpt-image-1.5` is absent from the 2026-12-25 live pricing feed and model table (removed IDs drop from `GET /v1/models` and return `404 model_not_found`). Migrate to `gpt-image-2.6-flare` / `gpt-image-2.6-sunburst` (`size: "auto"` or `WIDTHxHEIGHT`, never `"1K"`; omit `response_format`, always `b64_json`). Past ~40s the server sends HTTP `200` + whitespace keep-alives, so status stays `200` even on later failure.
+   - **Source:** Payload + runner in the homepage Spotlight and official GPT Image doc (`https://hop-base.com/en/docs/media/gpt-image`).
+   - **3-step bill check:** (1) set read timeout ≥ `300s`, parse body JSON after whitespace keep-alives and require no `error` + non-empty `data[].b64_json` (never trust HTTP 200); (2) read body `usage.cost_usd` (USD) instead of `X-HopBase-Cost-USD` (headers already sent after ~40s) or CNY `usage.cost`; (3) for `Prefer: respond-async` read terminal `GET /v1/images/tasks?task_id=...` `usage.cost_usd` (absent while running; unbilled fail `0`; root `cost` removed), and for SSE use Console → Usage CSV.
+3. **Claude Code + DeepSeek V4.1 SG in HK/SG without VPN → root URL (no `/v1`) + $0 preflight:**
+   - **Pain:** Appending `/v1` to `ANTHROPIC_BASE_URL` hits `/v1/v1/messages` (404); keys without `DeepSeek Singapore Data Center` get `404 model_not_found` on `deepseek-v4.1-flash-1017-sg`.
+   - **Source (one-click copy on page):**
+
+     ```bash
+     curl -sS https://api.hop-base.com/v1/models \
+       -H "Authorization: Bearer $HOPBASE_API_KEY" | python3 -m json.tool | grep deepseek-v4.1-flash-1017-sg
+
+     export ANTHROPIC_BASE_URL="https://api.hop-base.com"
+     export ANTHROPIC_AUTH_TOKEN="$HOPBASE_API_KEY"
+     export ANTHROPIC_MODEL="deepseek-v4.1-flash-1017-sg"
+     export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-v4.1-flash-1017-sg"
+     export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
+     claude
+     ```
+   - **Verifiable bill:** `$0 GET /v1/models` costs nothing (unauthenticated returns `401 missing_api_key`, also `$0`). Peak list `$0.2941` in / `$0.005882` cached / `$1.176` out per 1M tok, 50% off-peak outside weekday `09:00–12:00` & `14:00–18:00` UTC+8 plus weekends (group rate on top). Non-streaming calls carry body `usage.cost_usd`; Claude Code SSE streaming omits it — reconcile via Console → Usage CSV.
+
+---
+
 ## Two Modes
 
 ### Mode 1 — Keyless Side-by-Side Spec, Cost & Payload Comparator (No API Key Needed)
@@ -204,6 +235,7 @@ The suite covers `sync_models.py` offline normalization, static HTML/JSON parity
 | Repo | Purpose |
 | --- | --- |
 | [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec/cost/payload comparator & BYOK blind A/B video runner (39 live video models, synced 2026-12-25) |
+| [**seedance-2-5-safe-polling**](https://github.com/detongz/seedance-2-5-safe-polling) | Zero-dependency Seedance 2.5 safe-polling client preventing double billing on timeouts (21/21 mock tests passing) |
 | [**hopbase-api-skill**](https://github.com/detongz/hopbase-api-skill) ([Live Skill Page](https://detongz.github.io/hopbase-api-skill/)) | Installable `SKILL.md` + portable `plugin.json` + read-only env checker for Claude Code, Codex CLI, Cursor & OpenCode |
 | [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Monthly AI video budget estimator & zero-dep Python CLI |
 | [**llm-gateway-429-bench**](https://github.com/detongz/llm-gateway-429-bench) | Zero-dep CLI to verify LLM gateway TTFT, SSE streaming & 429 failover |
