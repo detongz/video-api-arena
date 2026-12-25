@@ -2,7 +2,9 @@
 
 **Live Web App:** https://detongz.github.io/video-api-arena/ · **Companion Agent Skill:** https://detongz.github.io/hopbase-api-skill/
 
-**Get a HopBase API key (partner referral link, disclosed):** https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena — no extra cost to you; official pricing without a referral code: https://hop-base.com/pricing.
+**Get a HopBase API key (partner referral link, disclosed):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena — no extra cost to you; official pricing without a referral code: https://hop-base.com/pricing.
+
+Check Terms → Google / GitHub 1-click
 
 A zero-build, dark-mode **AI Video API Comparator & BYOK Blind A/B Arena** covering all **39 live video generation models** across **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync** (16 models), **ByteDance Seedance 2.5 / 2.0** (12 models), **Alibaba Wan 3.0 & HappyHorse 1.1** (7 models), and **MiniMax Hailuo H3** (4 models) — plus a **2026-12-25 cross-modality spotlight** for GPT Image 2.6, Nano Banana 3, and DeepSeek V4.1 Flash Singapore on the same gateway.
 
@@ -248,6 +250,6 @@ The suite covers `sync_models.py` offline normalization, static HTML/JSON parity
 - Official live pricing API: `https://api.hop-base.com/api/v1/models/pricing` ([pricing page](https://hop-base.com/pricing), live snapshot `2026-12-25`, `2026-12-25T00:58:06+08:00`)
 - Verified API contracts: `https://hop-base.com/llms.txt` (doc `Last updated: 2026-12-17`, re-checked `2026-12-25`) and `https://hop-base.com/en/llms-full.txt` (checked `2026-12-25`)
 - Claude Code manual setup reference: `https://hop-base.com/en/docs/tools/claude-code` (checked `2026-12-25`); HK/SG direct no-VPN root-URL behavior live-tested `2026-12-25`
-- Partner / referral link (disclosed): https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena — if you sign up via this link, the maintainer may earn a referral commission or credit from HopBase at no extra cost to you (your pricing and official list prices are unchanged). Official pricing page without a referral code: https://hop-base.com/pricing (or use your existing account).
+- Partner / referral link (disclosed): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena — if you sign up via this link, the maintainer may earn a referral commission or credit from HopBase at no extra cost to you (your pricing and official list prices are unchanged). Official pricing page without a referral code: https://hop-base.com/pricing (or use your existing account).
 - Minimum top-up vs. generation charges (`$10 (~$10.67 w/ card fee)`): Cost estimates and BYOK runs count **generation charges only** and exclude deposits and card fees. If existing balance or approved test credits do not cover a task, self-paid top-ups showed a **$10 minimum deposit** — **$10 (~$10.67 w/ card fee)** (**$0.67** card fee, **$10.67** charged for **$10** in credit) — in a Dec 23, 2026 card checkout preview. Amounts and payment methods vary by account; check the live top-up page in your console before paying.
 - License: [MIT](LICENSE)

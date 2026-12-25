@@ -328,7 +328,7 @@ async function runTests() {
 
   assert.deepStrictEqual(Array.from(api.ATTRIBUTION_KEYS), ["utm_source", "utm_medium", "utm_campaign", "utm_content", "idea", "hook"]);
   assert.strictEqual(api.FIRST_TOUCH_STORAGE_KEY, "first_touch");
-  assert.strictEqual(api.CTA_CANONICAL_URL, "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena");
+  assert.strictEqual(api.CTA_CANONICAL_URL, "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena");
 
   const ftStore = createStorage();
   const first = api.resolveFirstTouch("?utm_source=twitter&utm_medium=social&utm_campaign=launch&idea=vid&hook=cheap", ftStore);
@@ -360,7 +360,8 @@ async function runTests() {
 
   const dynHref = api.buildCtaHref(first);
   const dynParams = new URLSearchParams(dynHref.split("?")[1]);
-  assert(dynHref.startsWith(api.CTA_CANONICAL_URL.split("?")[0] + "?inv=d8cb8ays&"));
+  assert(dynHref.startsWith(api.CTA_CANONICAL_URL.split("?")[0] + "?tab=register&inv=d8cb8ays&"));
+  assert.strictEqual(dynParams.get("tab"), "register");
   assert.strictEqual(dynParams.get("inv"), "d8cb8ays");
   assert.strictEqual(dynParams.get("utm_source"), "twitter");
   assert.strictEqual(dynParams.get("utm_medium"), "social");
@@ -387,6 +388,7 @@ async function runTests() {
   assert.strictEqual(updatedCount, 1, "updateCtaLinks must update only referral CTA links");
   assert.strictEqual(ctaNode.getAttribute("href"), dynHref, "Referral CTA must receive first_touch href");
   assert(ctaNode.getAttribute("href").includes("inv=d8cb8ays"));
+  assert(ctaNode.getAttribute("href").includes("tab=register"));
   assert.strictEqual(cleanNode.getAttribute("href"), "https://api.hop-base.com/login", "Clean disclosure link must stay untouched");
 
   const copiedProofTexts = [];

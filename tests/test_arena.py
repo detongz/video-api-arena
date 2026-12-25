@@ -290,7 +290,7 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
         bad_home_inv = "hop-base.com" + "/?inv="
         bad_dbl_login = "/" + "/login"
         bad_login_user = "misha" + "netizen"
-        allowed_inv_prefix = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign="
+        allowed_inv_prefix = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign="
 
         exts = {".md", ".html", ".py", ".json", ".js", ".svg"}
         for p in REPO_ROOT.rglob("*"):
@@ -340,7 +340,7 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
 
 
 class CtaReferralLinkTests(unittest.TestCase):
-    CANONICAL = "https://api.hop-base.com/login?inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena"
+    CANONICAL = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena"
 
     def _parse_anchors(self, html_text):
         from html.parser import HTMLParser
@@ -405,7 +405,7 @@ class CtaReferralLinkTests(unittest.TestCase):
                 if not parsed.query:
                     clean_links.append((attrs, text))
                     self.assertEqual(attrs.get("href"), "https://api.hop-base.com/login")
-                    self.assertEqual(text, "clean link without referral code")
+                    self.assertEqual(text, "Clean link without referral code")
                     self.assertEqual(attrs.get("data-clean-link"), "1")
                     self.assertNotIn("sponsored", rel)
                     self.assertNotIn("btn", cls)
@@ -413,6 +413,7 @@ class CtaReferralLinkTests(unittest.TestCase):
                 qs = urllib.parse.parse_qs(parsed.query)
                 referral_links.append((attrs, text))
                 self.assertEqual(qs.get("inv"), ["d8cb8ays"], href)
+                self.assertEqual(qs.get("tab"), ["register"], href)
                 self.assertEqual(qs.get("utm_source"), ["github_pages"], href)
                 self.assertEqual(qs.get("utm_medium"), ["tool"], href)
                 self.assertEqual(qs.get("utm_campaign"), ["video_api_arena"], href)
@@ -431,10 +432,12 @@ class CtaReferralLinkTests(unittest.TestCase):
             href = attrs.get("href", "")
             if "btn" in cls and href.startswith("http"):
                 self.assertIn("inv=d8cb8ays", href, "External .btn link missing inv: " + href)
+                self.assertIn("tab=register", href, "External .btn link missing tab=register: " + href)
 
         self.assertEqual(html.count('href="https://api.hop-base.com/login"'), 1)
         self.assertIn('data-cta="referral"', html)
         self.assertIn("first_touch", html)
+        self.assertIn("Check Terms → Google / GitHub 1-click", html)
         self.assertIn("resolveFirstTouch", html)
         self.assertIn("updateCtaLinks", html)
 
@@ -446,9 +449,11 @@ class CtaReferralLinkTests(unittest.TestCase):
         self.assertNotIn('href="https://api.hop-base.com/login"', readme)
         bare_login_urls = re.findall(r"https://api\.hop-base\.com/login(?![\w?&])", readme)
         self.assertEqual(bare_login_urls, [], "README must not contain bare /login URLs")
+        self.assertIn("Check Terms → Google / GitHub 1-click", readme)
         for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", readme):
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
             self.assertEqual(qs.get("inv"), ["d8cb8ays"], url)
+            self.assertEqual(qs.get("tab"), ["register"], url)
             self.assertEqual(url, self.CANONICAL, url)
 
 
