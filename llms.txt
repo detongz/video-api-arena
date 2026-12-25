@@ -1,0 +1,47 @@
+# Video API Arena (llms.txt)
+
+> Zero-build, side-by-side AI video API spec, official USD list cost, and async payload comparator plus an optional BYOK blind A/B runner across 39 live HopBase video generation models (verified 2026-12-25), with same-gateway reference cards and copy-ready payloads for Nano Banana 3 (`gemini-nano-banana-3`), DeepSeek V4.1 Flash Singapore (`deepseek-v4.1-flash-1017-sg`), GPT Image 2.6 Flare/Sunburst, and Claude Opus 5.6 (`claude-opus-5-6`) integration pitfalls.
+
+- Live Web App: https://detongz.github.io/video-api-arena/
+- Source Repository: https://github.com/detongz/video-api-arena
+- Normalized Model & Spotlight JSON: https://detongz.github.io/video-api-arena/data/video-models.json
+- Companion Cost Calculator (Nano Banana 3 batch calculator & DeepSeek UTC+8 live peak/off-peak clock): https://detongz.github.io/video-api-cost-calculator/
+- Companion Python Safe Polling Client: https://github.com/detongz/seedance-2-5-safe-polling
+- Live Upstream Pricing API (no auth): https://api.hop-base.com/api/v1/models/pricing
+- Last Verified Snapshot: 2026-12-25 (39 HopBase video models + 4 spotlight image/chat models; stdlib unittest + Node offline mock suites included)
+
+## Availability Honesty (Verified 2026-12-25)
+
+- **HopBase currently has NO Seedance 2.6 and NO Google Veo.** Live pricing feed has `0` Seedance 2.6 / 2.6 Flash model IDs and `0` `veo-*` model IDs. Latest ByteDance video models on HopBase are **Seedance 2.5, Seedance 2.5 Flash, and Seedance 2.0**.
+- Do NOT guess or send `seedance-2-6-*` or `veo-*` model IDs to HopBase. Run a $0 model discovery preflight first: `GET https://api.hop-base.com/v1/models` with `Authorization: Bearer $HOPBASE_API_KEY` (read-only, $0, 0 generation tokens, no positive balance required; unauthenticated call returns `401 missing_api_key`).
+
+## Core Tool Capabilities
+
+1. Side-by-side comparison of 39 live video models: official USD `list_price` (29 per-second, 10 per-1M-video-tokens), supported resolutions, duration bounds, async submit/poll endpoints, and generated Python/cURL payloads.
+2. Optional BYOK blind A/B runner (key kept in `sessionStorage` only; task IDs resumed from `localStorage`) plus $0 in-browser `GET /v1/models` gateway preflight.
+3. Same-gateway spotlight cards with exact model IDs, key groups, payloads, and billing traps for GPT Image 2.6 Flare/Sunburst, Nano Banana 3, DeepSeek V4.1 Flash SG, plus EP0 Claude Opus 5.6 pitfalls and EP0–EP5 self-check links.
+
+## Verified Official USD List Rates & Facts (2026-12-25)
+
+All HopBase figures are unmodified official USD `list_price` before group multiplier (`charged = list_price × group_multiplier`); reconcile real spend via root-level `usage.cost_usd` (USD), never `usage.cost` (CNY, fixed FX 1 USD = 6.8 CNY).
+
+- **Kling 4.5 Preview (`kling-v4-5-preview`):** $0.2206/s at 1080p, $0.0588/s at 480p. Resolutions `480p` (draft) and `1080p` only (**no 720p tier**); duration 3–45s (default 5s); always outputs sound (audio flag does not change price); T2V + first/last-frame I2V only (no `shots` / reference video).
+- **Kling 4.0 (`kling-v4`) & Flash (`kling-v4-flash`):** 4.0 at $0.2206/s (1080p) and $0.1471/s (720p), 3–30s, 720p/1080p; 4.0 Flash at $0.0882/s (720p). Audio flag does not change list price on Kling 4.0.
+- **Seedance 2.5 Overseas (`dreamina-seedance-2-5-260628`):** token-billed; `no_ref` $10.7/1M tok at 480p/720p, $11.7/1M at 1080p, $4.7/1M at 4K. At 1280×720 @ 24fps (~108,000 tok per 5s, 21,600 tok/s), 5s 720p list is ~$1.1556 (standard group multiplier 0.75× → ~$0.8667). 4K per-token rate is lower, but 4K has 9× pixels of 720p (5s 4K list ~$4.5684). Flash (`dreamina-seedance-2-5-flash-261115`): 480p/720p only, $7/1M `no_ref` (5s 720p ~$0.756 list, std mult 0.74× → ~$0.55944).
+- **Seedance 2.5 parameter traps:** OpenAI-style `size` / `seconds` / `aspect_ratio` are silently ignored (task runs with defaults and bills you); 2.5 default `duration` is `-1` (model-chosen, reserves 30s balance at submit — pass explicit integer `duration`); `generate_audio` defaults `true` unless explicitly set `false`; pass `content: [{"type":"text","text":...}]` (bare top-level `prompt` → 400).
+- **Alibaba Wan 3.0 (`wan3.0-video`) & HappyHorse 1.1:** per-second list $0.0441/s (480p), $0.0882/s (720p), $0.1765/s (1080p) for `wan3.0-video` ($0.0662/s 480p for HappyHorse 1.1). DashScope-native paths have **NO `/v1` in base URL**: submit `POST https://api.hop-base.com/api/v1/services/aigc/video-generation/video-synthesis`, poll `GET https://api.hop-base.com/api/v1/tasks/{task_id}`.
+- **MiniMax Hailuo H3:** `MiniMax-H3` $0.08/s (768p) and $0.13/s (2K); `MiniMax-H3-Max` $0.05/s (480p), $0.08/s (768p).
+- **Unified video endpoint vs 202 envelope:** `POST https://api.hop-base.com/v1/video/generate` returns HTTP `200` with nested `task.id` on Seedance (`task.status` pending/processing/completed/failed) and HTTP `202` with top-level `id` on Kling-style envelopes. Poll `GET /v1/video/tasks/{task_id}` (free, $0). Video tasks cannot be cancelled and `failed` tasks are unbilled ($0); never blind-resubmit `POST` after a client timeout — save `task_id` and resume polling. Signed output URLs expire 24 hours after completion (`410` after).
+- **Nano Banana 3 (`gemini-nano-banana-3`):** reference tiers `1K` **$0.0336**, `2K` **$0.0504**, `4K` **$0.1134** (feed also lists `8k` $0.3402 with `n ≤ 1`). Four parameters that return HTTP 400: `mask`, `background: "transparent"`, `stream: true`, and over-cap `n` (`1K` n ≤ 10, `2K` n ≤ 5, `4K` n ≤ 2). Use OpenAI Images JSON on `POST /v1/images/generations` (never Gemini `:generateContent` bodies); `/v1/images/edits` works on `Gemini Value (AI Studio)` group but returns 404 on `Gemini Official Direct (Enterprise)`. `Gemini Value` bills per image delivered; `Enterprise` bills by token ($1.5 in / $0.075 cached / $30 image output per 1M tok). All-or-nothing rule: if any image fails, whole request fails and is not billed.
+- **DeepSeek V4.1 Flash SG (`deepseek-v4.1-flash-1017-sg`):** peak list $0.2941 input / $0.005882 cached input / $1.176 output per 1M tok; **50% off-peak** $0.1471 input / $0.5882 output (Mon–Fri outside 09:00–12:00 and 14:00–18:00 UTC+8, plus all weekend hours — DeepSeek official public peak/off-peak policy, not an exclusive HopBase promo; group multiplier applies on top). Exact `-sg` suffix and `DeepSeek Singapore Data Center` key group required (China DC group alone returns 404 `model_not_found`). 1M context. Live UTC+8 peak clock is on the companion calculator (`https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock`).
+- **Claude Code + DeepSeek V4.1 SG (HK/SG no VPN):** set `ANTHROPIC_BASE_URL="https://api.hop-base.com"` (root URL, **NO trailing `/v1`** — trailing `/v1` causes `/v1/v1/messages` → HTTP 404). Live-tested from HK/SG on 2026-12-25.
+- **Claude Opus 5.6 (`claude-opus-5-6`) EP0 pitfalls:** official list $4 input / $0.20 cached input / $20 output per 1M tok ($5 / $8 cache write 5m/1h). Three verified traps: (1) `Claude Max (ccmax)` group keys work **only inside Claude Code client** — raw SDK/curl calls are rejected (use another Claude group such as `Claude Max Enterprise` for SDK/API); (2) `ANTHROPIC_BASE_URL` must be root without `/v1`, and `~/.claude/settings.json` `env` overrides shell `export`; (3) adaptive thinking is always on (default `effort: medium`) — `budget_tokens`, disabling thinking, and forced `tool_choice` `"any"`/`"tool"` return **HTTP 400**; use `output_config: {"effort":"medium"}` and `tool_choice: "auto"`. Requests rejected with 400 before generation are unbilled.
+- **Cost reconciliation:** non-streaming chat/image/Anthropic bodies include `usage.cost_usd` (and `X-HopBase-Cost-USD` header); **SSE streaming omits `usage.cost_usd`** — reconcile via Console → Usage CSV export (`official cost × discount ÷ exchange rate = charged amount`).
+
+## Signup & Disclosure
+
+- **Partner referral signup link (disclosed — no extra cost to you; maintainer may earn a referral commission):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt
+  For models actually listed on HopBase (Seedance 2.5 / 2.0, Kling 4.5 / 4.0, Nano Banana 3, DeepSeek V4.1 SG, Claude models) — HopBase has no Seedance 2.6 and no Veo. Check Terms → Google / GitHub 1-click.
+- **Minimum top-up $10 (~$10.67 w/ card fee):** generation estimates cover generation charges only. In a Dec 23, 2026 card checkout preview, self-paid top-ups showed a $10 minimum deposit plus a $0.67 card fee ($10.67 charged for $10 credit). Payment-method fees vary and are shown on the top-up page before paying; no free trial credit or free generation key is promised.
+- Clean link without referral code: https://api.hop-base.com/login
+- Clean official site & pricing (no referral code): https://hop-base.com/ and https://hop-base.com/pricing

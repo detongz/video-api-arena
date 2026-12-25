@@ -316,6 +316,89 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
             self.assertIn('ANTHROPIC_BASE_URL="https://api.hop-base.com"', t)
             self.assertNotIn('ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"', t)
 
+    def test_seo_geo_files_and_jsonld_valid(self):
+        import xml.etree.ElementTree as ET
+        from urllib.parse import parse_qs, urlsplit
+
+        site = "https://detongz.github.io/video-api-arena/"
+        robots = (REPO_ROOT / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("Sitemap: " + site + "sitemap.xml", robots)
+        groups, disallows, cur_uas = {}, {}, []
+        for raw in robots.splitlines() + [""]:
+            line = raw.strip()
+            if not line:
+                cur_uas = []
+                continue
+            key, _, val = line.partition(":")
+            key, val = key.strip().lower(), val.strip()
+            if key == "user-agent":
+                cur_uas.append(val)
+                groups.setdefault(val, set())
+                disallows.setdefault(val, set())
+            elif key == "allow":
+                for ua in cur_uas:
+                    groups.setdefault(ua, set()).add(val)
+            elif key == "disallow":
+                for ua in cur_uas:
+                    disallows.setdefault(ua, set()).add(val)
+        for bot in ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "ClaudeBot"):
+            self.assertIn("/", groups.get(bot, set()), bot + " must be explicitly allowed")
+            self.assertNotIn("/", disallows.get(bot, set()), bot + " must not be disallowed")
+
+        root = ET.fromstring((REPO_ROOT / "sitemap.xml").read_text(encoding="utf-8"))
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        entries = root.findall("sm:url", ns)
+        locs = [u.find("sm:loc", ns).text for u in entries]
+        self.assertEqual(locs, [site])
+        for u in entries:
+            self.assertEqual(u.find("sm:lastmod", ns).text, "2026-12-25")
+
+        llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(site, llms)
+        self.assertIn("Seedance 2.6", llms)
+        self.assertIn("Veo", llms)
+        self.assertIn("$0.0336", llms)
+        self.assertIn("UTC+8", llms)
+        self.assertIn("Opus 5.6", llms)
+        expected_cta = "https://api.hop-base.com/login" + "?tab=register&inv=d8cb8ays&utm_source=llms_txt"
+        self.assertIn("?tab=register&inv=d8cb8ays&utm_source=llms_txt", llms)
+        self.assertIn(expected_cta, llms)
+        self.assertIn("clean link without referral code", llms.lower())
+        self.assertEqual(llms.count("/" + "/login"), 0)
+        self.assertEqual(llms.count("hop-base.com" + "/?inv="), 0)
+        self.assertEqual(llms.lower().count("re" + "charge"), 0)
+        bare_logins = re.findall(r"https://api\.hop-base\.com/login(?![?/\w])", llms)
+        self.assertEqual(bare_logins, ["https://api.hop-base.com/login"])
+        for u in re.findall(r"https://api\.hop-base\.com/login[^\s)\"']*", llms):
+            parsed = urlsplit(u.rstrip(";,.("))
+            self.assertEqual(parsed.scheme + "://" + parsed.netloc + parsed.path, "https://api.hop-base.com/login")
+            if parsed.query:
+                qs = parse_qs(parsed.query)
+                self.assertEqual(qs.get("tab"), ["register"])
+                self.assertEqual(qs.get("inv"), ["d8cb8ays"])
+                self.assertEqual(qs.get("utm_source"), ["llms_txt"])
+
+        html_text = HTML_PATH.read_text(encoding="utf-8")
+        head = html_text.split("<head>", 1)[1].split("</head>", 1)[0]
+        self.assertIn('<link rel="canonical" href="' + site + '">', head)
+        for pat in (
+            r'<meta name="description" content="([^"]+)">',
+            r'<meta property="og:title" content="([^"]+)">',
+            r'<meta property="og:description" content="([^"]+)">',
+        ):
+            m = re.search(pat, head)
+            self.assertIsNotNone(m, pat)
+            self.assertTrue(m.group(1).strip())
+        webapps = []
+        for blob in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html_text, flags=re.S):
+            obj = json.loads(blob)
+            if obj.get("@type") == "WebApplication":
+                webapps.append(obj)
+        self.assertEqual(len(webapps), 1)
+        self.assertEqual(webapps[0]["url"], site)
+        self.assertTrue(webapps[0]["name"])
+        self.assertTrue(webapps[0]["description"])
+
     def test_real_integration_proofs_section(self):
         html = HTML_PATH.read_text(encoding="utf-8")
         self.assertIn('<section class="panel" id="proofs" aria-label="3 Real Integration Proofs">', html)
