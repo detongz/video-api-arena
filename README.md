@@ -203,6 +203,13 @@ Below the three core proofs, `#proofs` also carries three compact companion card
     - In-page $0 preflight: https://detongz.github.io/video-api-arena/#gatewayPreflight · Spotlight runners: https://detongz.github.io/video-api-arena/#spotlight
   - Console CTA (Check Terms → Google / GitHub 1-click): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena
 
+### Live Video Walkthroughs & Guides (2026-12-25)
+
+- **EP0 YouTube (Claude Opus 5.6 in Claude Code):** https://youtu.be/mXMyoZBdILE
+- **EP1 YouTube (Kling 4.5 vs Seedance 2.5 $1.10 → $2.20 fix):** https://youtu.be/dSJHotzgc0s
+- **DEV.to Nano Banana 3 Batch Guide (1K images at $0.0336 each):** https://dev.to/hopbase_ai/nano-banana-3-api-batch-1k-images-at-00336-each-2dg4
+- **Zenn Claude Code `settings.json` override (JA):** https://zenn.dev/detong_hopbase/articles/1f21a4dbd68a4b
+
 ---
 
 ## Two Modes
