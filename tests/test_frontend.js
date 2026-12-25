@@ -403,13 +403,31 @@ async function runTests() {
   await byId.copyClaudeDsSgBtn.click();
   await byId.copyGptImage26Btn.click();
   await byId.copySafePollVerifyBtn.click();
-  assert.strictEqual(copiedProofTexts.length, 3, "Each proof copy button must copy its snippet once");
+  assert.strictEqual(copiedProofTexts.length, 3, "Each core proof copy button must copy its snippet once");
   assert(copiedProofTexts[0].includes('ANTHROPIC_BASE_URL="https://api.hop-base.com"'));
   assert(copiedProofTexts[0].includes("https://api.hop-base.com/v1/models"));
   assert(copiedProofTexts[1].includes("gpt-image-2.6-flare") && copiedProofTexts[1].includes("cost_usd"));
   assert(copiedProofTexts[2].includes("seedance-2-5-safe-polling"));
 
-  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key), first_touch & CTA attribution, 3 proof copy buttons\n");
+  assert(byId.opus56SafeSnippet.textContent.includes('"model":"claude-opus-5-6"'));
+  assert(byId.opus56SafeSnippet.textContent.includes('"output_config":{"effort":"medium"}'));
+  assert(!byId.opus56SafeSnippet.textContent.includes("budget_tokens"), "Safe Opus 5.6 cURL must omit budget_tokens");
+  assert(byId.banana3PitfallsSnippet.textContent.includes('"model":"gemini-nano-banana-3"'));
+  assert(!byId.banana3PitfallsSnippet.textContent.includes("mask"));
+  assert(!byId.banana3PitfallsSnippet.textContent.includes("stream"));
+  assert(byId.safePollingEntrySnippet.textContent.includes("https://github.com/detongz/seedance-2-5-safe-polling.git"));
+  assert(byId.safePollingEntrySnippet.textContent.includes("unittest discover"));
+  const fetchCountBeforeCompanionCopy = fetchCalls.length;
+  await byId.copyOpus56Btn.click();
+  await byId.copyBanana3PitfallsBtn.click();
+  await byId.copySafePollingEntryBtn.click();
+  assert.strictEqual(copiedProofTexts.length, 6, "Each companion card copy button must copy its snippet once");
+  assert(copiedProofTexts[3].includes("claude-opus-5-6") && !copiedProofTexts[3].includes("budget_tokens"));
+  assert(copiedProofTexts[4].includes("gemini-nano-banana-3") && copiedProofTexts[4].includes("/v1/images/generations"));
+  assert(copiedProofTexts[5].includes("seedance-2-5-safe-polling.git"));
+  assert.strictEqual(fetchCalls.length, fetchCountBeforeCompanionCopy, "Proof copy buttons must never trigger network calls");
+
+  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key), first_touch & CTA attribution, 6 proof copy buttons\n");
 }
 
 function dumpSnippets(outPath) {

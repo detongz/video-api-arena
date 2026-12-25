@@ -183,6 +183,26 @@ The homepage **3 Real Integration Proofs** block (`#proofs`) packages three real
      ```
    - **Verifiable bill:** `$0 GET /v1/models` costs nothing (unauthenticated returns `401 missing_api_key`, also `$0`). Peak list `$0.2941` in / `$0.005882` cached / `$1.176` out per 1M tok, 50% off-peak outside weekday `09:00–12:00` & `14:00–18:00` UTC+8 plus weekends (group rate on top). Non-streaming calls carry body `usage.cost_usd`; Claude Code SSE streaming omits it — reconcile via Console → Usage CSV.
 
+### Companion Quick-Reference Cards & Live Test Entries (EP0–EP5 实测入口)
+
+Below the three core proofs, `#proofs` also carries three compact companion cards (same Pain → Source → Verifiable Bill structure, no fabricated invoices or fake customer quotes):
+
+- **EP0 `Claude Opus 5.6` 3 pitfalls (`#proofEp0ClaudeOpus56`, model `claude-opus-5-6`):**
+  1. `ccmax` 仅限客户端 — `Claude Max (ccmax)` keys work **only inside the Claude Code client**; raw SDK / HTTP calls are rejected (use e.g. `Claude Max Enterprise` for SDK/curl).
+  2. `ANTHROPIC_BASE_URL` 不加 `/v1` — keep root `ANTHROPIC_BASE_URL="https://api.hop-base.com"` (trailing `/v1` hits `/v1/v1/messages` → 404; `~/.claude/settings.json` `env` overrides shell exports).
+  3. `budget_tokens` 返 400 — adaptive thinking is always on (`effort: medium` default); legacy thinking budgets (`budget_tokens`) on always-on thinking Claude and disabling thinking return HTTP `400` (control depth via `output_config.effort`, `tool_choice: "auto"`). List price `$4` in / `$0.20` cached / `$20` out per 1M tok; non-streaming carries `usage.cost_usd`, SSE streaming reconciles via Usage CSV.
+- **Nano Banana 3 4 坑速查 (`#proofNanoBanana3Pitfalls`, model `gemini-nano-banana-3`):**
+  - Four `400` parameter traps: `mask`, `background: "transparent"`, `stream: true`, and over-cap `n` (`1K` `n ≤ 10`, `2K` `n ≤ 5`, `4K` `n ≤ 2`; range `1–10`).
+  - Use OpenAI Images `POST /v1/images/generations` (`prompt`), not Gemini `:generateContent`; `/v1/images/edits` is `404` on `Gemini Official Direct (Enterprise)`.
+  - Live-verified reference tiers `1K` $0.0336 / `2K` $0.0504 / `4K` $0.1134 (`8k` $0.3402 at `n ≤ 1` in feed); official **all-or-nothing** parallel generation (if any image fails, the whole request fails and is not billed); reconcile via `usage.cost_usd`.
+- **Safe-polling repo & live self-check entries (`#proofSafePollingToolkitEntry`):**
+  - Repo: https://github.com/detongz/seedance-2-5-safe-polling — re-verified on `main` (`fae25c9`) on 2026-12-25 with **22/22 unit tests passing** (`python3 -m unittest discover -s tests -v`, `Ran 22 tests … OK`, expanded from the earlier 21-test baseline).
+  - Live tool entries (EP0–EP5 实测入口):
+    - Nano Banana 3 batch calculator (`1–1000` images, `n ≤ 10/5/2` split): https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch
+    - DeepSeek V4.1 Flash live peak/off-peak clock (`PEAK 1x` / `OFF-PEAK 0.5x` UTC+8, DeepSeek official public time policy): https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock
+    - In-page $0 preflight: https://detongz.github.io/video-api-arena/#gatewayPreflight · Spotlight runners: https://detongz.github.io/video-api-arena/#spotlight
+  - Console CTA (Check Terms → Google / GitHub 1-click): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena
+
 ---
 
 ## Two Modes

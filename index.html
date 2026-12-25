@@ -1155,6 +1155,123 @@ claude</code></pre>
         </article>
       </div>
 
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+        <h3 style="margin:0 0 4px;font-size:1rem;color:var(--text);">EP0 Pitfalls + Nano Banana 3 Quick Reference + Verified Tool Entries (EP0–EP5 实测入口)</h3>
+        <p class="mono-sub" style="margin:0 0 12px;font-size:0.82rem;">Compact companion cards — same zero-hype rule: documented failure modes only, live-verified prices, no invented test results.</p>
+        <div class="proofs-grid">
+          <article class="proof-card" id="proofEp0ClaudeOpus56" aria-label="EP0 Claude Opus 5.6 three real integration pitfalls">
+            <div>
+              <span class="badge badge-cyan">EP0 · Claude Opus 5.6 实测避坑</span>
+              <h3>Claude Opus 5.6: 3 Pitfalls (ccmax / Base URL / budget_tokens)</h3>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label">真痛点 · 3 Pitfalls on <code>claude-opus-5-6</code></span>
+              <ol>
+                <li><strong><code>ccmax</code> 仅限客户端：</strong><code>Claude Max (ccmax)</code> group keys work <strong>only inside the Claude Code client</strong> — raw Anthropic SDK / curl calls on that group are rejected. SDK / API calls need another Claude group (e.g. <code>Claude Max Enterprise</code>).</li>
+                <li><strong><code>ANTHROPIC_BASE_URL</code> 不加 <code>/v1</code>：</strong>use root <code>ANTHROPIC_BASE_URL="https://api.hop-base.com"</code> (client appends <code>/v1/messages</code> itself). Trailing <code>/v1</code> hits <code>/v1/v1/messages</code> → <strong>HTTP 404</strong>. Note <code>~/.claude/settings.json</code> <code>env</code> overrides shell <code>export</code>.</li>
+                <li><strong><code>budget_tokens</code> 返 <code>400</code>：</strong><code>claude-opus-5-6</code> runs <strong>adaptive thinking always on</strong> (default <code>effort: medium</code>). Legacy thinking budgets (<code>budget_tokens</code>) and disabling thinking on always-on thinking Claude return <strong>HTTP 400</strong> (as documented for this always-on Claude line; <code>claude-opus-5-6</code> also returns 400 on disabling thinking and forced <code>tool_choice</code> <code>any</code>/<code>tool</code>). Set depth via <code>output_config.effort</code> and keep <code>tool_choice: "auto"</code>.</li>
+              </ol>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label src">源码 · Copy-Ready Safe Request</span>
+              <p>
+                Contract: <a class="proof-link" href="https://hop-base.com/en/docs/protocols/anthropic-sdk" target="_blank" rel="noopener">Anthropic SDK doc</a> · confirm model scope first with <code>$0 GET /v1/models</code> (<code>claude-opus-5-6</code> must appear for your key group).
+              </p>
+<pre><code id="opus56SafeSnippet">curl -sS https://api.hop-base.com/v1/messages \
+  -H "x-api-key: $HOPBASE_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"claude-opus-5-6","max_tokens":4096,"output_config":{"effort":"medium"},"messages":[{"role":"user","content":"Reply with OK"}]}'</code></pre>
+              <div class="proof-actions">
+                <button type="button" class="btn-mini" id="copyOpus56Btn">Copy Opus 5.6 Safe cURL</button>
+              </div>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label bill">可核账单 · Verifiable Bill</span>
+              <p>
+                Official list (live feed 2026-12-25): <code>$4</code> input / <code>$0.20</code> cached input / <code>$20</code> output per 1M tok (<code>$5</code>/<code>$8</code> cache write 5m/1h). Requests rejected with <code>400</code> before generation are unbilled. Non-streaming <code>/v1/messages</code> carries body <strong><code>usage.cost_usd</code></strong> + <code>X-HopBase-Cost-USD</code> header; Claude Code / SSE streaming omits <code>usage.cost_usd</code> — reconcile via Console → Usage CSV.
+              </p>
+            </div>
+          </article>
+
+          <article class="proof-card" id="proofNanoBanana3Pitfalls" aria-label="Nano Banana 3 four parameter pitfalls quick reference">
+            <div>
+              <span class="badge badge-cyan">Quick Reference · Nano Banana 3 4 坑速查</span>
+              <h3>Nano Banana 3 4 坑速查 (<code>gemini-nano-banana-3</code>)</h3>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label">真痛点 · 4 Parameters That Return 400</span>
+              <ol>
+                <li><strong><code>mask</code></strong> — not supported on Nano Banana 3; sending <code>mask</code> returns <code>400</code>. Describe the region to edit in <code>prompt</code>.</li>
+                <li><strong><code>background: "transparent"</code></strong> — transparent output unsupported → <code>400</code>.</li>
+                <li><strong><code>stream: true</code></strong> — image streaming unsupported → <code>400</code>. Omit or pass <code>false</code>; for async send HTTP header <code>Prefer: respond-async</code>.</li>
+                <li><strong>Over-cap <code>n</code></strong> — tier caps <code>1K</code> <code>n ≤ 10</code>, <code>2K</code> <code>n ≤ 5</code>, <code>4K</code> <code>n ≤ 2</code> (API range <code>1–10</code>); exceeding returns <code>400</code>.</li>
+              </ol>
+              <p style="margin-top:6px;">Use OpenAI Images JSON (non-empty <code>prompt</code>) on <code>POST /v1/images/generations</code> — never Gemini <code>:generateContent</code> bodies. <code>/v1/images/edits</code> works on <code>Gemini Value (AI Studio)</code> but returns <code>404</code> on <code>Gemini Official Direct (Enterprise)</code> (pass <code>image</code>/<code>images</code> on generations there).</p>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label src">源码 · Payload + Live Batch Tool</span>
+<pre><code id="banana3PitfallsSnippet">curl -sS https://api.hop-base.com/v1/images/generations \
+  -H "Authorization: Bearer $HOPBASE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gemini-nano-banana-3","prompt":"A studio product photo of a ceramic mug","size":"1K","n":1}'</code></pre>
+              <div class="proof-actions">
+                <button type="button" class="btn-mini" id="copyBanana3PitfallsBtn">Copy Banana 3 Safe cURL</button>
+              </div>
+              <p style="margin-top:6px;">Batch 1–1000 images with automatic <code>n ≤ 10/5/2</code> split: <a class="proof-link" href="https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch" target="_blank" rel="noopener">Nano Banana 3 Batch Calculator ↗</a></p>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label bill">可核账单 · Reference Price &amp; All-or-Nothing</span>
+              <p>
+                Live pricing-feed reference tiers (2026-12-25): <code>1K</code> <strong>$0.0336</strong>, <code>2K</strong> <strong>$0.0504</strong>, <code>4K</strong> <strong>$0.1134</strong> (feed also lists <code>8k</code> $0.3402 with <code>n ≤ 1</code>). <code>Gemini Value</code> bills per image delivered; <code>Enterprise</code> bills by token ($1.5 in / $0.075 cached / $30 image output per 1M tok). Official <strong>all-or-nothing</strong> rule: <em>"if any image fails, the whole request fails and is not billed"</em> (no partial result or partial charge). Reconcile via <strong><code>usage.cost_usd</code></strong> on sync body or terminal <code>GET /v1/images/tasks?task_id=...</code> (unbilled <code>failed</code> = <code>0</code>; settled-then-failed shows real settled charge).
+              </p>
+            </div>
+          </article>
+
+          <article class="proof-card" id="proofSafePollingToolkitEntry" aria-label="seedance-2-5-safe-polling repository and live test entry links">
+            <div>
+              <span class="badge badge-green">Open-Source Client &amp; Live Entries · 实测入口</span>
+              <h3>seedance-2-5-safe-polling &amp; Live Tool Entries</h3>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label">真痛点 · Why This Repo Exists</span>
+              <p>
+                Video jobs cannot be cancelled after acceptance; a socket timeout followed by a blind re-POST creates a second paid task. This standalone repo packages single-submit protection, zero-POST task-ID recovery, and offline mock tests you can audit locally before sending a real key.
+              </p>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label src">源码 · Repository &amp; Test Entry</span>
+              <p>
+                <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling" target="_blank" rel="noopener">https://github.com/detongz/seedance-2-5-safe-polling</a><br>
+                Re-verified on <code>main</code> (<code>fae25c9</code>) on 2026-12-25: <strong>22/22 unit tests passing</strong> (<code>Ran 22 tests … OK</code>, stdlib <code>unittest</code>; expanded from the earlier 21-test baseline). Zero third-party dependencies; targets Seedance 2.5 IDs.
+              </p>
+<pre><code id="safePollingEntrySnippet">git clone https://github.com/detongz/seedance-2-5-safe-polling.git
+cd seedance-2-5-safe-polling
+python3 -m unittest discover -s tests -v</code></pre>
+              <div class="proof-actions">
+                <button type="button" class="btn-mini" id="copySafePollingEntryBtn">Copy Clone + 22-Test Verify</button>
+              </div>
+              <p style="margin:8px 0 4px;"><strong>EP0–EP5 实测入口 (Live Self-Check Links):</strong></p>
+              <ul style="margin:0 0 0 18px;padding:0;">
+                <li>EP0 Claude Opus 5.6 / Claude Code root URL: <a class="proof-link" href="#proofEp0ClaudeOpus56">card above</a> · <a class="proof-link" href="#gatewayPreflight">$0 preflight</a></li>
+                <li>DeepSeek V4.1 Flash peak/off-peak live clock: <a class="proof-link" href="https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock" target="_blank" rel="noopener">open clock ↗</a> · <a class="proof-link" href="#spotlight">SG payload runner</a></li>
+                <li>Nano Banana 3 batch calc: <a class="proof-link" href="https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch" target="_blank" rel="noopener">open batch calc ↗</a> · Video cost compare: <a class="proof-link" href="https://detongz.github.io/video-api-cost-calculator/" target="_blank" rel="noopener">39-model calculator ↗</a></li>
+              </ul>
+            </div>
+            <div class="proof-part">
+              <span class="proof-label bill">可核账单 · Verifiable Bill</span>
+              <p style="margin-bottom:8px;">
+                Clone, local mock tests, and <code>GET /v1/models</code> / task-polling <code>GET</code> all cost <strong>$0</strong>. For real runs, sum root <strong><code>usage.cost_usd</code></strong> on terminal <code>GET /v1/video/tasks/{task_id}</code> per <code>task_id</code> (not CNY <code>usage.cost</code>); unbilled <code>failed</code> tasks report <code>0</code>. Cross-check Console → Usage CSV.
+              </p>
+              <div class="proof-actions">
+                <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral" style="text-decoration:none;">Get a HopBase API key</a>
+                <span style="font-size:0.8rem;color:var(--text-muted);">Check Terms → Google / GitHub 1-click</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
       <div class="controls-footer" style="margin-top:14px;">
         <span class="mono-sub">Need an API key to run live checks? Use the disclosed partner link or run everything above without one.</span>
         <a class="btn btn-primary" href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral" style="text-decoration:none;">Get a HopBase API key</a>
@@ -3331,6 +3448,15 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       }
       if ($("copyClaudeDsSgBtn") && $("claudeDsSgSnippet")) {
         $("copyClaudeDsSgBtn").addEventListener("click", () => copyText($("claudeDsSgSnippet").textContent || "", "Copied $0 GET /v1/models + Claude Code DeepSeek SG setup"));
+      }
+      if ($("copyOpus56Btn") && $("opus56SafeSnippet")) {
+        $("copyOpus56Btn").addEventListener("click", () => copyText($("opus56SafeSnippet").textContent || "", "Copied Claude Opus 5.6 safe cURL"));
+      }
+      if ($("copyBanana3PitfallsBtn") && $("banana3PitfallsSnippet")) {
+        $("copyBanana3PitfallsBtn").addEventListener("click", () => copyText($("banana3PitfallsSnippet").textContent || "", "Copied Nano Banana 3 safe cURL"));
+      }
+      if ($("copySafePollingEntryBtn") && $("safePollingEntrySnippet")) {
+        $("copySafePollingEntryBtn").addEventListener("click", () => copyText($("safePollingEntrySnippet").textContent || "", "Copied seedance-2-5-safe-polling clone and 22-test verify commands"));
       }
       document.querySelectorAll("[data-show-spotlight]").forEach((btn) => {
         btn.addEventListener("click", () => {

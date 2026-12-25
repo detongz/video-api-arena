@@ -387,6 +387,67 @@ class CtaReferralLinkTests(unittest.TestCase):
                 href = attrs.get("href", "")
                 self.assertNotIn("recharge", href.lower(), "Recharge link in " + rel + ": " + href)
 
+    def test_ep0_nanobanana_and_tool_entry_companion_cards(self):
+        html = HTML_PATH.read_text(encoding="utf-8")
+        proofs = html.split('<section class="panel" id="proofs" aria-label="3 Real Integration Proofs">', 1)[1].split("</section>", 1)[0]
+        new_block = proofs.split('id="proofEp0ClaudeOpus56"', 1)[1]
+        new_block = 'id="proofEp0ClaudeOpus56"' + new_block
+
+        for card_id in ("proofEp0ClaudeOpus56", "proofNanoBanana3Pitfalls", "proofSafePollingToolkitEntry"):
+            self.assertIn('id="%s"' % card_id, proofs)
+            seg = proofs.split('id="%s"' % card_id, 1)[1].split("</article>", 1)[0]
+            for label in ("真痛点", "源码", "可核账单", "usage.cost_usd"):
+                self.assertIn(label, seg, "%s missing %s" % (card_id, label))
+
+        for needle in (
+            "EP0", "Claude Opus 5.6", "claude-opus-5-6", "ccmax", "ANTHROPIC_BASE_URL", "budget_tokens",
+            'ANTHROPIC_BASE_URL="https://api.hop-base.com"', "output_config", "$4", "$20",
+            "Nano Banana 3 4 坑速查", "gemini-nano-banana-3", "mask", 'background: "transparent"',
+            "stream: true", "$0.0336", "$0.0504", "$0.1134", "all-or-nothing",
+            "https://github.com/detongz/seedance-2-5-safe-polling", "22/22 unit tests passing", "fae25c9",
+            "EP0–EP5 实测入口",
+            "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
+            "https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock",
+            "Check Terms → Google / GitHub 1-click",
+            "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena",
+        ):
+            self.assertIn(needle, new_block, "companion block missing " + needle)
+
+        self.assertNotIn('ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"', html)
+        for bad in ("recharge", "hop-base.com" + "/?inv=", "payment-epay", "/" + "/login"):
+            self.assertNotIn(bad, new_block)
+
+        m_opus = re.search(r'<pre><code id="opus56SafeSnippet">([\s\S]*?)</code></pre>', html)
+        self.assertIsNotNone(m_opus)
+        self.assertNotIn("budget_tokens", m_opus.group(1))
+        self.assertIn('"model":"claude-opus-5-6"', m_opus.group(1))
+
+        m_nb = re.search(r'<pre><code id="banana3PitfallsSnippet">([\s\S]*?)</code></pre>', html)
+        self.assertIsNotNone(m_nb)
+        for bad_field in ('"mask"', '"stream"', '"background"'):
+            self.assertNotIn(bad_field, m_nb.group(1))
+
+        canonical = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena"
+        for tag in re.findall(r"<a\b[^>]*>", new_block):
+            if "api.hop-base.com/login" in tag:
+                self.assertIn('href="%s"' % canonical, tag)
+                self.assertIn("sponsored", tag)
+                self.assertIn("noopener", tag)
+                self.assertIn('data-cta="referral"', tag)
+            if 'class="btn' in tag and "href=\"http" in tag:
+                self.assertIn("inv=d8cb8ays", tag)
+                self.assertIn("tab=register", tag)
+
+        readme = README_PATH.read_text(encoding="utf-8")
+        for needle in (
+            "EP0–EP5 实测入口", "ccmax", "budget_tokens", "Nano Banana 3 4 坑速查",
+            "22/22 unit tests passing", "fae25c9",
+            "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
+            "https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock",
+            canonical,
+        ):
+            self.assertIn(needle, readme)
+
     def test_main_ctas_all_carry_inv_and_exactly_one_clean_link(self):
         import urllib.parse
 
