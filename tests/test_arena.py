@@ -530,7 +530,7 @@ class CtaReferralLinkTests(unittest.TestCase):
             "EP0–EP5 实测入口",
             "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
             "https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock",
-            "Check Terms → Google / GitHub 1-click",
+            "On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.",
             "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena",
         ):
             self.assertIn(needle, new_block, "companion block missing " + needle)
@@ -623,7 +623,7 @@ class CtaReferralLinkTests(unittest.TestCase):
         self.assertEqual(html.count('href="https://api.hop-base.com/login"'), 1)
         self.assertIn('data-cta="referral"', html)
         self.assertIn("first_touch", html)
-        self.assertIn("Check Terms → Google / GitHub 1-click", html)
+        self.assertIn("On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.", html)
         self.assertIn("resolveFirstTouch", html)
         self.assertIn("updateCtaLinks", html)
 
@@ -635,7 +635,7 @@ class CtaReferralLinkTests(unittest.TestCase):
         self.assertNotIn('href="https://api.hop-base.com/login"', readme)
         bare_login_urls = re.findall(r"https://api\.hop-base\.com/login(?![\w?&])", readme)
         self.assertEqual(bare_login_urls, [], "README must not contain bare /login URLs")
-        self.assertIn("Check Terms → Google / GitHub 1-click", readme)
+        self.assertIn("On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.", readme)
         backup_url = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
         for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", readme):
             cleaned = url.rstrip(",.;:)")

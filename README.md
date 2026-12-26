@@ -4,7 +4,7 @@
 
 **[Register for HopBase](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena)** · Partner link. I may earn a commission on qualifying purchases at no extra cost to you.
 
-Check Terms → Google / GitHub 1-click · [Backup registration link](https://api.hop-base.com/login?tab=register&inv=d8cb8ays) (same code without campaign tags) · [Pricing without a referral](https://hop-base.com/pricing)
+On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next. [Backup registration link](https://api.hop-base.com/login?tab=register&inv=d8cb8ays) (same code without campaign tags) · [Pricing without a referral](https://hop-base.com/pricing)
 
 ### How do I check the first charge for a video?
 
@@ -210,7 +210,7 @@ Below the three core proofs, `#proofs` also carries three compact companion card
     - Nano Banana 3 batch calculator (`1–1000` images, `n ≤ 10/5/2` split): https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch
     - DeepSeek V4.1 Flash live peak/off-peak clock (`PEAK 1x` / `OFF-PEAK 0.5x` UTC+8, DeepSeek official public time policy): https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock
     - In-page $0 preflight: https://detongz.github.io/video-api-arena/#gatewayPreflight · Spotlight runners: https://detongz.github.io/video-api-arena/#spotlight
-  - Console CTA (Check Terms → Google / GitHub 1-click): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena
+  - On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next. https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena
 
 ### Live Video Walkthroughs & Guides (2026-12-25)
 
