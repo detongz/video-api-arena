@@ -98,10 +98,24 @@ class MockNetwork(object):
         if method == "GET" and "/v1/video/tasks/" in url:
             n = self.poll_counts.get(url, 0) + 1
             self.poll_counts[url] = n
+            if self.usage_mode == "stuck":
+                return FakeResponse({"task": {"id": "task_seed_1", "status": "processing"}})
             assert n <= 5, "Polling loop did not terminate within mock budget"
+            is_seed = "task_seed_1" in url
             if n < 2:
-                return FakeResponse({"status": "processing"})
+                return FakeResponse({"task": {"id": "task_seed_1", "status": "processing"}} if is_seed else {"status": "processing"})
             usage = None if self.usage_mode == "none" else {"cost_usd": 0.12345678, "cost": 0.84, "currency": "CNY"}
+            if is_seed:
+                return FakeResponse(
+                    {
+                        "task": {
+                            "id": "task_seed_1",
+                            "status": "completed",
+                            "outputs": ["https://cdn.example.com/seedance.mp4"],
+                        },
+                        "usage": usage,
+                    }
+                )
             return FakeResponse(
                 {
                     "status": "completed",
@@ -411,7 +425,7 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
         for marker in ('id="proofAntiDoubleBilling"', 'id="proofGptImageMigration"', 'id="proofHkSgClaudeDeepseek"'):
             self.assertIn(marker, html)
         self.assertIn("https://github.com/detongz/seedance-2-5-safe-polling", html)
-        self.assertIn("21/21 mock tests passing", html)
+        self.assertIn("30/30 offline mock", html)
         self.assertIn("Seedance 2.5 / Kling 4.5", html)
         self.assertIn("GPT Image 1.5 → 2.6", html)
         self.assertIn(">40s fake HTTP 200", html)
@@ -493,7 +507,8 @@ class CtaReferralLinkTests(unittest.TestCase):
             'ANTHROPIC_BASE_URL="https://api.hop-base.com"', "output_config", "$4", "$20",
             "Nano Banana 3 4 坑速查", "gemini-nano-banana-3", "mask", 'background: "transparent"',
             "stream: true", "$0.0336", "$0.0504", "$0.1134", "all-or-nothing",
-            "https://github.com/detongz/seedance-2-5-safe-polling", "22/22 unit tests passing", "fae25c9",
+            "https://github.com/detongz/seedance-2-5-safe-polling", "30/30 unit tests passing", "1cb255d",
+            "--single-writer-recovery",
             "EP0–EP5 实测入口",
             "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
             "https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock",
@@ -530,7 +545,7 @@ class CtaReferralLinkTests(unittest.TestCase):
         readme = README_PATH.read_text(encoding="utf-8")
         for needle in (
             "EP0–EP5 实测入口", "ccmax", "budget_tokens", "Nano Banana 3 4 坑速查",
-            "22/22 unit tests passing", "fae25c9",
+            "30/30 unit tests passing", "1cb255d",
             "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
             "https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock",
             canonical,
@@ -656,11 +671,26 @@ class SnippetCompileAndMockExecutionTests(unittest.TestCase):
                     self.assertIn("Images returned: 1", out)
                     seen_kinds.add(("spotlight", item["protocol"]))
 
-            # Null-usage edge case on terminal response must not crash
+            # Null-usage edge case on terminal response must report pending without crashing
             for proto in ("kling", "seedance", "bailian_wan", "minimax"):
                 sample = next(x for x in items if x["kind"] == "video" and x["protocol"] == proto)
                 out_null = exec_mocked(sample["code"], MockNetwork("none"))
+                self.assertIn("pending", out_null.lower())
                 self.assertIn("None", out_null)
+
+            # Seedance nested task.outputs and bounded MAX_POLLS termination (no infinite loop, 1 POST only)
+            sd_sample = next(x for x in items if x["kind"] == "video" and x["protocol"] == "seedance")
+            net_sd = MockNetwork("normal")
+            out_sd = exec_mocked(sd_sample["code"], net_sd)
+            self.assertIn("https://cdn.example.com/seedance.mp4", out_sd)
+            self.assertIn("0.12345678", out_sd)
+            self.assertEqual(len([c for c in net_sd.calls if c[0] == "POST"]), 1)
+
+            net_stuck = MockNetwork("stuck")
+            out_stuck = exec_mocked(sd_sample["code"].replace("MAX_POLLS = 180", "MAX_POLLS = 3"), net_stuck)
+            self.assertIn("Poll cap (3) reached", out_stuck)
+            self.assertEqual(len([c for c in net_stuck.calls if c[0] == "POST"]), 1)
+            self.assertEqual(len([c for c in net_stuck.calls if c[0] == "GET"]), 3)
         finally:
             shutil.rmtree(tmpdir)
 

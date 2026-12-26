@@ -1058,17 +1058,17 @@
             <p>
               Open-source zero-dependency client:
               <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling" target="_blank" rel="noopener">https://github.com/detongz/seedance-2-5-safe-polling</a><br>
-              Verified 21/21 mock tests passing (re-run from <code>main</code> via stdlib <code>unittest</code> on 2026-12-25: <code>Ran 21 tests … OK</code>). Scope note: this client targets Seedance 2.5 model IDs; Kling 4.5 shares the same async submit/poll paths and is protected in this Arena's Mode 2 by <code>localStorage</code> task-ID resume instead of re-POSTing.
+              Verified 30/30 offline mock &amp; SEO tests passing (re-run from <code>main</code> via stdlib <code>unittest</code>: <code>Ran 30 tests … OK</code>). Scope note: this client targets Seedance 2.5 model IDs (stops by default on missing ID; <code>--single-writer-recovery</code> is opt-in); Kling 4.5 shares the same async submit/poll paths, and this Arena's Mode 2 persists received <code>task_id</code> values in <code>localStorage</code> and flags ambiguous submits as pending verification instead of failing/re-POSTing.
             </p>
             <ul style="margin:5px 0 0 18px;padding:0;">
               <li><code>submit_once()</code> raises <code>SingleSubmitGuardError</code> on a 2nd POST; never auto-POSTs on timeout, 429, or 5xx.</li>
-              <li><strong>GET timeout vs POST timeout:</strong> with a known <code>task_id</code>, <code>--resume-task-id</code> polls with <strong>0 POSTs</strong>. After a POST timeout without an ID, inspect free <code>GET /v1/video/tasks</code> first. <strong>Shared/concurrent account caveat:</strong> on a shared account, even a single new task can belong to another submitter — if you lost the ID, verify ownership before resuming (the current client's list-diff helper auto-adopts 1 new candidate and is intended for single-writer accounts only).</li>
+              <li><strong>GET timeout vs POST timeout:</strong> with a known <code>task_id</code>, <code>--resume-task-id</code> polls with <strong>0 POSTs</strong>. After a POST timeout without an ID, inspect free <code>GET /v1/video/tasks</code> first. <strong>Shared/concurrent account caveat:</strong> on a shared account, even a single new task can belong to another submitter — if you lost the ID, verify ownership before resuming (default client stops on missing ID; <code>--single-writer-recovery</code> is opt-in for single-writer accounts only).</li>
             </ul>
 <pre><code id="safePollVerifySnippet">git clone https://github.com/detongz/seedance-2-5-safe-polling.git
 cd seedance-2-5-safe-polling
 python3 -m unittest discover -s tests -v</code></pre>
             <div class="proof-actions">
-              <button type="button" class="btn-mini" id="copySafePollVerifyBtn">Copy 21-Test Verify Commands</button>
+              <button type="button" class="btn-mini" id="copySafePollVerifyBtn">Copy 30-Test Verify Commands</button>
             </div>
           </div>
 
@@ -1247,20 +1247,20 @@ claude</code></pre>
             <div class="proof-part">
               <span class="proof-label">真痛点 · Why This Repo Exists</span>
               <p>
-                Accepted video jobs cannot be cancelled; if a <code>POST</code> submit times out without returning <code>task_id</code>, blindly re-POSTing risks a second billed job. Distinguish <strong>GET poll timeouts</strong> (resume with your known <code>task_id</code> at <code>$0</code>) from <strong>POST submit timeouts</strong> (check <code>GET /v1/video/tasks</code> first; on a shared or concurrent account, even a single new task can belong to another submitter — verify ownership before resuming, as the current client's single-candidate auto-adopt is for single-writer accounts only).
+                Accepted video jobs cannot be cancelled; if a <code>POST</code> submit times out without returning <code>task_id</code>, blindly re-POSTing risks a second billed job. Distinguish <strong>GET poll timeouts</strong> (resume with your known <code>task_id</code> at <code>$0</code>) from <strong>POST submit timeouts</strong> (check <code>GET /v1/video/tasks</code> first; on a shared or concurrent account, even a single new task can belong to another submitter — verify ownership before resuming; the default client stops on missing ID and keeps <code>--single-writer-recovery</code> opt-in).
               </p>
             </div>
             <div class="proof-part">
               <span class="proof-label src">源码 · Repository &amp; Test Entry</span>
               <p>
                 <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling" target="_blank" rel="noopener">https://github.com/detongz/seedance-2-5-safe-polling</a><br>
-                Re-verified on <code>main</code> (<code>fae25c9</code>) on 2026-12-25: <strong>22/22 unit tests passing</strong> (<code>Ran 22 tests … OK</code>, stdlib <code>unittest</code>; expanded from the earlier 21-test baseline). Zero third-party dependencies; targets Seedance 2.5 IDs.
+                Updated on <code>main</code> (<code>1cb255d</code> / <code>6b0c894</code>): <strong>30/30 unit tests passing</strong> (<code>Ran 30 tests … OK</code>, stdlib <code>unittest</code>; default stops on missing ID, <code>--single-writer-recovery</code> opt-in). Zero third-party dependencies; targets Seedance 2.5 IDs.
               </p>
 <pre><code id="safePollingEntrySnippet">git clone https://github.com/detongz/seedance-2-5-safe-polling.git
 cd seedance-2-5-safe-polling
 python3 -m unittest discover -s tests -v</code></pre>
               <div class="proof-actions">
-                <button type="button" class="btn-mini" id="copySafePollingEntryBtn">Copy Clone + 22-Test Verify</button>
+                <button type="button" class="btn-mini" id="copySafePollingEntryBtn">Copy Clone + 30-Test Verify</button>
               </div>
               <p style="margin:8px 0 4px;"><strong>EP0–EP5 实测入口 (Live Self-Check Links):</strong></p>
               <ul style="margin:0 0 0 18px;padding:0;">
@@ -2285,43 +2285,56 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
     }
 
     function buildPython(model, payload) {
-      const isWan = model.protocol === "bailian_wan";
       const pyBody = "json.loads(" + JSON.stringify(JSON.stringify(payload)) + ")";
       return [
         `import json, os, time, urllib.request`,
         ``,
         `API_KEY = os.environ["HOPBASE_API_KEY"]`,
         `HEADERS = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}`,
+        `MAX_POLLS = 180  # bounded poll cap (~15 min at 5s interval; never blind-resubmit POST)`,
         ``,
-        `def req_json(url, body=None):`,
+        `def req_json(url, body=None, timeout=60):`,
         `    data = json.dumps(body).encode() if body is not None else None`,
         `    req = urllib.request.Request(url, data=data, headers=HEADERS)`,
-        `    with urllib.request.urlopen(req, timeout=30) as r:`,
+        `    with urllib.request.urlopen(req, timeout=timeout) as r:`,
         `        return json.loads(r.read().decode())`,
         ``,
         `payload = ${pyBody}`,
-        `submit = req_json("${API_BASE}${model.submit_endpoint}", payload)`,
-        isWan
-          ? `task_id = submit.get("output", {}).get("task_id") or submit.get("task_id") or submit.get("id")`
-          : `task_id = submit.get("id") or submit.get("task", {}).get("id") or submit.get("task_id")`,
+        `# Submit once. If POST times out, disconnects, or returns 5xx/no task_id, do NOT re-POST;`,
+        `# inspect GET /v1/video/tasks + Console Usage and verify ownership before resuming.`,
+        `submit = req_json("${API_BASE}${model.submit_endpoint}", payload, timeout=60)`,
+        `task_id = (`,
+        `    (submit.get("output") or {}).get("task_id")`,
+        `    or (submit.get("task") or {}).get("id")`,
+        `    or submit.get("id")`,
+        `    or submit.get("task_id")`,
+        `)`,
+        `if not task_id:`,
+        `    raise SystemExit("Submit returned no task_id; stop and verify in GET /v1/video/tasks + Console (do not re-POST).")`,
         `print("Submitted task_id:", task_id)`,
         ``,
-        `while True:`,
-        `    res = req_json(f"${API_BASE}${model.poll_endpoint}")`,
-        isWan
-          ? `    status = (res.get("output", {}).get("task_status") or res.get("status") or "").lower()`
-          : `    status = (res.get("status") or "").lower()`,
+        `settled = False`,
+        `for _ in range(MAX_POLLS):`,
+        `    res = req_json(f"${API_BASE}${model.poll_endpoint}", timeout=30)`,
+        `    task = res.get("task") if isinstance(res.get("task"), dict) else {}`,
+        `    output = res.get("output") if isinstance(res.get("output"), dict) else {}`,
+        `    status = (output.get("task_status") or task.get("status") or res.get("status") or "").lower()`,
         `    if status in ("completed", "succeeded", "failed", "cancelled", "canceled"):`,
-        `        usage = res.get("usage") or {}`,
+        `        usage = res.get("usage") if isinstance(res.get("usage"), dict) else {}`,
+        `        cost_usd = usage.get("cost_usd")  # root usage.cost_usd counted once (multiplier already included)`,
+        `        cost_cny = usage.get("cost")`,
+        `        outputs = output.get("video_url") or task.get("outputs") or res.get("outputs")`,
         `        print("Terminal status:", status)`,
-        `        print("Actual USD charged (usage.cost_usd):", usage.get("cost_usd"))`,
-        `        print("Actual CNY charged (usage.cost):", usage.get("cost"))`,
-        `        print("Reconcile via usage.cost_usd (0 on unbilled failures); pre-run estimates are not invoices.")`,
-        isWan
-          ? `        print("Video URL:", (res.get("output") or {}).get("video_url") or res.get("outputs"))`
-          : `        print("Outputs (valid 24h):", res.get("outputs"))`,
+        `        print("Actual USD charged (usage.cost_usd):", cost_usd if cost_usd is not None else "pending (None - verify in Console Usage CSV)")`,
+        `        print("Actual CNY reference (usage.cost):", cost_cny)`,
+        `        print("Reconcile root usage.cost_usd once per unique task_id (multiplier already included; 0 on unbilled failure; pending if missing).")`,
+        `        print("Outputs (valid 24h):", outputs)`,
+        `        settled = True`,
         `        break`,
         `    time.sleep(5)`,
+        ``,
+        `if not settled:`,
+        `    print(f"Poll cap ({MAX_POLLS}) reached for task_id={task_id}; do NOT re-POST - resume GET polling or check Console.")`,
       ].join("\n");
     }
 
@@ -2537,7 +2550,16 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
     }
 
     function isTerminalStatus(st) {
-      return ["completed", "succeeded", "failed", "cancelled", "canceled", "error"].includes((st || "").toLowerCase());
+      return ["completed", "succeeded", "failed", "cancelled", "canceled", "error", "verified_manual"].includes((st || "").toLowerCase());
+    }
+
+    function isNeedsVerificationStatus(st) {
+      return (st || "").toLowerCase() === "needs_verification";
+    }
+
+    function isDefinitePreAcceptanceRejection(err) {
+      const status = err && typeof err.status === "number" ? err.status : null;
+      return status !== null && [400, 401, 402, 403, 404, 422].includes(status);
     }
 
     function getActiveRun() {
@@ -2549,8 +2571,20 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       if (!run) return false;
       return ["left", "right"].some((side) => {
         const sl = run.slots[side];
-        return sl && sl.task_id && !isTerminalStatus(sl.status);
+        return sl && sl.task_id && !isTerminalStatus(sl.status) && !isNeedsVerificationStatus(sl.status);
       });
+    }
+
+    function hasUnverifiedSlot(run) {
+      if (!run) return false;
+      return ["left", "right"].some((side) => {
+        const sl = run.slots[side];
+        return sl && (isNeedsVerificationStatus(sl.status) || (!sl.task_id && (sl.status || "").toLowerCase() === "submitting"));
+      });
+    }
+
+    function hasUnresolvedRun(run) {
+      return hasInFlightTask(run) || hasUnverifiedSlot(run);
     }
 
     function updateRunButtonState() {
@@ -2561,7 +2595,8 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       const bothT2v = mA && mB && mA.text_to_video_ready && mB.text_to_video_ready;
       const activeRun = getActiveRun();
       const inFlight = hasInFlightTask(activeRun);
-      $("runArenaBtn").disabled = !(hasKey && checked && bothT2v && !inFlight);
+      const unverified = hasUnverifiedSlot(activeRun);
+      $("runArenaBtn").disabled = !(hasKey && checked && bothT2v && !inFlight && !unverified);
       $("pollNowBtn").classList.toggle("hidden", !inFlight);
       $("resetArenaBtn").classList.toggle("hidden", !activeRun);
     }
@@ -2612,17 +2647,22 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
 
     function extractPollInfo(resp, protocol) {
       if (!resp || typeof resp !== "object") return { status: "unknown" };
+      const taskObj = resp.task && typeof resp.task === "object" ? resp.task : {};
+      const outObj = resp.output && typeof resp.output === "object" ? resp.output : {};
       const rawStatus =
         protocol === "bailian_wan"
-          ? (resp.output && resp.output.task_status) || resp.status || "pending"
-          : resp.status || (resp.task && resp.task.status) || "pending";
+          ? outObj.task_status || resp.status || "pending"
+          : taskObj.status || resp.status || "pending";
       const status = String(rawStatus).toLowerCase();
 
       let videoUrl = null;
-      if (resp.output && resp.output.video_url) {
-        videoUrl = resp.output.video_url;
-      } else if (Array.isArray(resp.outputs) && resp.outputs.length > 0) {
-        const first = resp.outputs[0];
+      const outputsArr = Array.isArray(taskObj.outputs) && taskObj.outputs.length > 0
+        ? taskObj.outputs
+        : (Array.isArray(resp.outputs) && resp.outputs.length > 0 ? resp.outputs : null);
+      if (outObj.video_url) {
+        videoUrl = outObj.video_url;
+      } else if (outputsArr) {
+        const first = outputsArr[0];
         videoUrl = typeof first === "string" ? first : first && (first.url || first.video_url);
       } else if (resp.video_url) {
         videoUrl = resp.video_url;
@@ -2630,32 +2670,51 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         videoUrl = resp.data.video_url;
       }
 
-      const usage = resp.usage || {};
-      const actualCost = usage.cost_usd != null ? Number(usage.cost_usd) : null;
-      const compTokens = usage.completion_tokens != null ? Number(usage.completion_tokens) : null;
+      const rootUsage = resp.usage && typeof resp.usage === "object" ? resp.usage : {};
+      const taskUsage = taskObj.usage && typeof taskObj.usage === "object" ? taskObj.usage : {};
+      const actualCost = rootUsage.cost_usd != null ? Number(rootUsage.cost_usd) : null;
+      const compTokens = taskUsage.completion_tokens != null
+        ? Number(taskUsage.completion_tokens)
+        : (rootUsage.completion_tokens != null ? Number(rootUsage.completion_tokens) : null);
       const errMsg =
+        (taskObj.error && (taskObj.error.message || taskObj.error.code)) ||
         (resp.error && (resp.error.message || resp.error.code)) ||
-        (resp.output && resp.output.message) ||
+        outObj.message ||
         resp.message ||
         null;
 
       return { status, videoUrl, actualCost, compTokens, errMsg };
     }
 
-    async function apiRequest(path, method, body) {
+    async function apiRequest(path, method, body, timeoutMs) {
       const key = getSessionKey();
       if (!key) throw new Error("Missing API key in sessionStorage.");
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const ms = timeoutMs || (method === "POST" ? 60000 : 30000);
+      const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
       const opts = {
         method: method || "GET",
         headers: {
           Authorization: "Bearer " + key,
         },
       };
+      if (controller) opts.signal = controller.signal;
       if (body !== undefined) {
         opts.headers["Content-Type"] = "application/json";
         opts.body = JSON.stringify(body);
       }
-      const res = await fetch(API_BASE + path, opts);
+      let res;
+      try {
+        res = await fetch(API_BASE + path, opts);
+      } catch (fetchErr) {
+        if (timer) clearTimeout(timer);
+        const isAbort = fetchErr && fetchErr.name === "AbortError";
+        const err = new Error(isAbort ? `Request timed out after ${Math.round(ms / 1000)}s (server acceptance unknown).` : `Network/connection error: ${fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr)}`);
+        err.status = null;
+        err.ambiguous = true;
+        throw err;
+      }
+      if (timer) clearTimeout(timer);
       let data = null;
       try {
         data = await res.json();
@@ -2754,21 +2813,35 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       renderArenaView();
       updateRunButtonState();
 
-      // Submit both tasks concurrently; immediately persist task_id on each response
+      // Submit both tasks concurrently; immediately persist task_id or needs_verification state
       await Promise.all(
         ["left", "right"].map(async (side) => {
           const slot = run.slots[side];
           try {
-            const resp = await apiRequest(slot.submit_endpoint, "POST", slot.payload);
+            const resp = await apiRequest(slot.submit_endpoint, "POST", slot.payload, 60000);
             const tid = extractTaskId(resp);
-            if (!tid) throw new Error("API returned 200 without task_id.");
+            if (!tid) {
+              const missingErr = new Error("API returned 2xx without task_id (server acceptance unknown).");
+              missingErr.status = 200;
+              missingErr.missingTaskId = true;
+              throw missingErr;
+            }
             slot.task_id = tid;
             slot.status = "queued";
             slot.submitted_at = Date.now();
           } catch (err) {
-            slot.status = "failed";
-            slot.completed_at = Date.now();
-            slot.error = err.message;
+            if (isDefinitePreAcceptanceRejection(err)) {
+              slot.status = "failed";
+              slot.completed_at = Date.now();
+              slot.actual_cost_usd = 0;
+              slot.error = err.message;
+            } else {
+              // Timeout, disconnect, 5xx, 429, or 2xx missing task_id: NEVER treat as unbilled failure or $0!
+              slot.status = "needs_verification";
+              slot.completed_at = null;
+              slot.actual_cost_usd = null;
+              slot.error = err && err.message ? err.message : "Ambiguous submit outcome (server acceptance unknown).";
+            }
           }
           saveRuns();
           renderArenaView();
@@ -2777,6 +2850,38 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
 
       updateRunButtonState();
       ensurePolling();
+    }
+
+    function attachVerifiedTaskId(side, rawTaskId) {
+      const run = getActiveRun();
+      if (!run || !run.slots || !run.slots[side]) return false;
+      const tid = String(rawTaskId || "").trim();
+      if (!tid) return false;
+      const slot = run.slots[side];
+      if (!isNeedsVerificationStatus(slot.status)) return false;
+      slot.task_id = tid;
+      slot.status = "queued";
+      slot.error = null;
+      slot.last_poll_error = null;
+      saveRuns();
+      renderArenaView();
+      updateRunButtonState();
+      ensurePolling();
+      if (getSessionKey()) pollActiveRun();
+      return true;
+    }
+
+    function markSlotVerifiedInConsole(side) {
+      const run = getActiveRun();
+      if (!run || !run.slots || !run.slots[side]) return false;
+      const slot = run.slots[side];
+      if (!isNeedsVerificationStatus(slot.status)) return false;
+      slot.status = "verified_manual";
+      slot.completed_at = Date.now();
+      saveRuns();
+      renderArenaView();
+      updateRunButtonState();
+      return true;
     }
 
     async function pollActiveRun() {
@@ -2846,6 +2951,8 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
     function statusBadgeHtml(status) {
       const s = (status || "idle").toLowerCase();
       if (s === "completed" || s === "succeeded") return `<span class="badge badge-green">${esc(s)}</span>`;
+      if (s === "needs_verification") return `<span class="badge badge-warn">Needs verification (待核)</span>`;
+      if (s === "verified_manual") return `<span class="badge badge-muted">Checked in console</span>`;
       if (s === "failed" || s === "cancelled" || s === "canceled") return `<span class="badge badge-err">${esc(s)}</span>`;
       if (s === "submitting" || s === "queued" || s === "pending" || s === "processing" || s === "running") {
         return `<span class="badge badge-warn">${esc(s)}…</span>`;
@@ -2889,6 +2996,20 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
             <a class="btn-mini" href="${esc(slot.video_url)}" target="_blank" rel="noopener">Open / Download Video (24h expiry)</a>
           </div>
         `;
+      } else if (isNeedsVerificationStatus(slot.status)) {
+        stageHtml = `
+          <div class="notice-box warn" style="width:100%;text-align:left;line-height:1.55;">
+            <strong>Pending verification (待核 — do NOT treat as $0 failure or auto-resubmit):</strong> ${esc(slot.error || "Submit outcome unknown.")}<br>
+            Check your request logs, <code>GET /v1/video/tasks</code>, and <strong>Console → Usage</strong> first. On a shared/concurrent account, even a single new task does <strong>not</strong> prove ownership — verify the exact ID before resuming.
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <input type="text" data-verify-input="${side}" placeholder="Verified task_id (e.g. vt_...)" style="flex:1;min-width:150px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.8rem;">
+              <button type="button" class="btn-mini" data-verify-attach="${side}">Resume Verified ID ($0 GET)</button>
+              <button type="button" class="btn-mini" data-verify-clear="${side}">Checked in Console (Unlock)</button>
+            </div>
+          </div>
+        `;
+      } else if ((slot.status || "").toLowerCase() === "verified_manual") {
+        stageHtml = `<div class="notice-box info" style="width:100%;text-align:left;"><strong>Checked in Console:</strong> Manually verified after ambiguous submit. Reconcile any settled charge in Console → Usage CSV (not assumed $0).</div>`;
       } else if (slot.error) {
         stageHtml = `<div class="notice-box err" style="width:100%;text-align:left;"><strong>Task failed:</strong> ${esc(slot.error)}</div>`;
       } else if (slot.task_id) {
@@ -2902,6 +3023,18 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         stageHtml = `<div style="color:var(--text-muted);">Submitting async task to api.hop-base.com…</div>`;
       }
 
+      const costDisplay = !showIdentity
+        ? "Hidden"
+        : isNeedsVerificationStatus(slot.status)
+          ? "Pending verification"
+          : (slot.status || "").toLowerCase() === "verified_manual"
+            ? "Check Console CSV"
+            : slot.actual_cost_usd != null
+              ? esc(fmtUsd(slot.actual_cost_usd)) + " actual"
+              : isTerminalStatus(slot.status)
+                ? "Pending (check Console)"
+                : (slot.est_usd != null ? esc(fmtUsd(slot.est_usd)) + " est." : "Pending");
+
       el.innerHTML = `
         <div class="card-head">
           <div>
@@ -2914,16 +3047,39 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         <div class="metric-grid">
           <div class="metric-box">
             <div class="metric-label">Elapsed Time</div>
-            <div class="metric-val">${elapsedStr}</div>
-            <div class="metric-sub">${slot.task_id ? `ID: <code>${esc(slot.task_id.slice(0, 18))}${slot.task_id.length > 18 ? "…" : ""}</code>` : "No task_id yet"}</div>
+            <div class="metric-val">${isNeedsVerificationStatus(slot.status) ? "Pending" : elapsedStr}</div>
+            <div class="metric-sub">${slot.task_id ? `ID: <code>${esc(slot.task_id.slice(0, 18))}${slot.task_id.length > 18 ? "…" : ""}</code>` : (isNeedsVerificationStatus(slot.status) ? "No confirmed task_id" : "No task_id yet")}</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">${showIdentity ? "Actual / Est. Cost" : "Billing (Hidden in Blind)"}</div>
-            <div class="metric-val">${showIdentity ? (slot.actual_cost_usd != null ? esc(fmtUsd(slot.actual_cost_usd)) + " actual" : (slot.est_usd != null ? esc(fmtUsd(slot.est_usd)) + " est." : "Pending")) : "Hidden"}</div>
+            <div class="metric-val">${costDisplay}</div>
             <div class="metric-sub">${showIdentity ? (slot.completion_tokens != null ? `${slot.completion_tokens.toLocaleString()} video tok` : `Tier: ${esc(slot.tier)}`) : "Revealed with model ID"}</div>
           </div>
         </div>
       `;
+
+      const attachBtn = el.querySelector(`[data-verify-attach="${side}"]`);
+      if (attachBtn) {
+        attachBtn.addEventListener("click", () => {
+          const inp = el.querySelector(`[data-verify-input="${side}"]`);
+          const val = inp ? inp.value.trim() : "";
+          if (!val) {
+            showToast("Enter a verified task_id from Console/logs first");
+            return;
+          }
+          if (attachVerifiedTaskId(side, val)) {
+            showToast("Resuming polling for verified task_id ($0 GET)");
+          }
+        });
+      }
+      const clearBtn = el.querySelector(`[data-verify-clear="${side}"]`);
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          if (markSlotVerifiedInConsole(side)) {
+            showToast("Marked checked in Console — new matchup unlocked");
+          }
+        });
+      }
     }
 
     function renderArenaSlotsOnly() {
@@ -2941,8 +3097,16 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       const nameR = showId ? `${R.name} (\`${R.model_id}\`)` : "Candidate B (Unrevealed)";
       const elL = L.completed_at ? fmtElapsed(L.completed_at - L.submitted_at) : "In progress";
       const elR = R.completed_at ? fmtElapsed(R.completed_at - R.submitted_at) : "In progress";
-      const costL = L.actual_cost_usd != null ? fmtUsd(L.actual_cost_usd) + " (actual)" : (L.est_usd != null ? fmtUsd(L.est_usd) + " (list est.)" : "N/A");
-      const costR = R.actual_cost_usd != null ? fmtUsd(R.actual_cost_usd) + " (actual)" : (R.est_usd != null ? fmtUsd(R.est_usd) + " (list est.)" : "N/A");
+      const fmtCardCost = (sl) => {
+        if (isNeedsVerificationStatus(sl.status) || (sl.status || "").toLowerCase() === "verified_manual") {
+          return sl.actual_cost_usd != null ? fmtUsd(sl.actual_cost_usd) + " (actual)" : "Pending (verify in Console)";
+        }
+        if (sl.actual_cost_usd != null) return fmtUsd(sl.actual_cost_usd) + " (actual)";
+        if (isTerminalStatus(sl.status)) return "Pending (check Console CSV)";
+        return sl.est_usd != null ? fmtUsd(sl.est_usd) + " (list est.)" : "N/A";
+      };
+      const costL = fmtCardCost(L);
+      const costR = fmtCardCost(R);
 
       const voteLabel = {
         left: `Candidate A (${nameL})`,
@@ -2977,8 +3141,13 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       renderArenaSlotsOnly();
 
       const rb = $("resumeBanner");
-      if (run && hasInFlightTask(run)) {
+      if (run && hasUnverifiedSlot(run)) {
+        rb.className = "notice-box warn";
+        rb.innerHTML = `<strong>Submit outcome pending verification (待核 — saved in <code>localStorage</code>):</strong> Do not blindly resubmit this pair or assume $0 failure. Check request logs, <code>GET /v1/video/tasks</code>, and <strong>Console → Usage</strong> first (on a shared account, even a single new task does not prove ownership), then paste a verified <code>task_id</code> or click <strong>Checked in Console (Unlock)</strong> on the flagged slot below.`;
+        rb.classList.remove("hidden");
+      } else if (run && hasInFlightTask(run)) {
         const hasKey = Boolean(getSessionKey());
+        rb.className = "notice-box success";
         rb.innerHTML = hasKey
           ? `<strong>Resuming active async run from <code>localStorage</code></strong> — polling existing <code>task_id</code>(s) every 5s. Zero duplicate billable calls will be submitted.`
           : `<strong>Active async run found in <code>localStorage</code></strong> — re-enter your HopBase API key in <code>sessionStorage</code> above and click <strong>Save to Session</strong> to resume polling existing <code>task_id</code>(s) without re-billing.`;
@@ -3019,14 +3188,18 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
           .map((r) => {
             const active = r.run_id === state.activeRunId;
             const inFlight = hasInFlightTask(r);
+            const unverified = hasUnverifiedSlot(r);
             const title =
               !r.blind || r.revealed
                 ? `${r.slots.left.model_id} vs ${r.slots.right.model_id}`
                 : `Blind Matchup (${r.sec}s · ${r.res})`;
+            const badge = unverified
+              ? '<span class="badge badge-warn">Needs Verification</span>'
+              : (inFlight ? '<span class="badge badge-warn">In-Flight</span>' : '<span class="badge badge-muted">Recorded</span>');
             return `
               <div class="history-item">
                 <div>
-                  <strong>${esc(title)}</strong> ${inFlight ? '<span class="badge badge-warn">In-Flight</span>' : '<span class="badge badge-muted">Recorded</span>'}
+                  <strong>${esc(title)}</strong> ${badge}
                   <div class="mono-sub">${esc(r.created_at.slice(0, 19).replace("T", " "))} UTC · "${esc(r.prompt.slice(0, 64))}${r.prompt.length > 64 ? "…" : ""}"</div>
                 </div>
                 <button type="button" class="btn-mini" data-open-run="${esc(r.run_id)}">${active ? "Viewing" : "Load Run"}</button>
@@ -3380,7 +3553,11 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       $("pollNowBtn").addEventListener("click", pollActiveRun);
       $("resetArenaBtn").addEventListener("click", () => {
         const run = getActiveRun();
-        if (run && hasInFlightTask(run)) {
+        if (run && hasUnverifiedSlot(run)) {
+          if (!window.confirm("This run has an unverified submit (待核). Have you already checked GET /v1/video/tasks and Console -> Usage to avoid double-billing? (The run stays in Local Run History.)")) {
+            return;
+          }
+        } else if (run && hasInFlightTask(run)) {
           if (!window.confirm("This run still has an active task_id in localStorage. Detach view to start a new matchup? (The existing run stays in Local Run History.)")) {
             return;
           }
@@ -3432,7 +3609,7 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         showToast("Downloaded Markdown scorecard");
       });
       $("clearHistoryBtn").addEventListener("click", () => {
-        state.runs = state.runs.filter((r) => hasInFlightTask(r));
+        state.runs = state.runs.filter((r) => hasUnresolvedRun(r));
         if (state.activeRunId && !state.runs.some((r) => r.run_id === state.activeRunId)) {
           state.activeRunId = state.runs[0] ? state.runs[0].run_id : null;
         }
@@ -3608,11 +3785,25 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         $("keyStatus").textContent = `Active session key loaded from sessionStorage (${existingKey.slice(0, 6)}…${existingKey.slice(-4)}).`;
       }
 
-      // Restore localStorage runs & resume any in-flight tasks without re-submitting!
+      // Restore localStorage runs: convert interrupted mid-POST slots to needs_verification & resume unresolved runs
       state.runs = loadRuns();
-      const inFlightRun = state.runs.find((r) => hasInFlightTask(r));
-      if (inFlightRun) {
-        state.activeRunId = inFlightRun.run_id;
+      let upgradedInterrupted = false;
+      state.runs.forEach((r) => {
+        ["left", "right"].forEach((side) => {
+          const sl = r && r.slots && r.slots[side];
+          if (sl && !sl.task_id && (sl.status || "").toLowerCase() === "submitting") {
+            sl.status = "needs_verification";
+            sl.completed_at = null;
+            sl.actual_cost_usd = null;
+            sl.error = sl.error || "Page reloaded before POST returned a task_id (server acceptance unknown).";
+            upgradedInterrupted = true;
+          }
+        });
+      });
+      if (upgradedInterrupted) saveRuns();
+      const unresolvedRun = state.runs.find((r) => hasUnresolvedRun(r));
+      if (unresolvedRun) {
+        state.activeRunId = unresolvedRun.run_id;
         state.mode = "arena";
       } else if (state.runs.length > 0 && state.mode === "arena") {
         state.activeRunId = state.runs[0].run_id;
@@ -3626,7 +3817,7 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         $("preflightStatus").innerHTML = `Session key loaded from <code>sessionStorage</code> — click <strong>Run $0 GET /v1/models Self-Check</strong> to verify key scope without spending anything.`;
       }
 
-      if (inFlightRun) {
+      if (unresolvedRun && hasInFlightTask(unresolvedRun)) {
         ensurePolling();
         if (existingKey) pollActiveRun();
       }
@@ -3648,6 +3839,13 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       extractPollInfo,
       buildMarkdownScorecard,
       apiRequest,
+      startArenaRun,
+      attachVerifiedTaskId,
+      markSlotVerifiedInConsole,
+      hasInFlightTask,
+      hasUnverifiedSlot,
+      hasUnresolvedRun,
+      isDefinitePreAcceptanceRejection,
       CTA_CANONICAL_URL,
       ATTRIBUTION_KEYS,
       FIRST_TOUCH_STORAGE_KEY,

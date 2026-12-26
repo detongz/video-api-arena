@@ -123,6 +123,16 @@ function createSandbox(html, options) {
 
   const sessionStorage = createStorage();
   const localStorage = createStorage();
+  if (opts.initialLocalStorage) {
+    for (const [k, v] of Object.entries(opts.initialLocalStorage)) {
+      localStorage.setItem(k, v);
+    }
+  }
+  if (opts.initialSessionStorage) {
+    for (const [k, v] of Object.entries(opts.initialSessionStorage)) {
+      sessionStorage.setItem(k, v);
+    }
+  }
   const fetchCalls = [];
   const fetchState = {
     models: [
@@ -132,11 +142,15 @@ function createSandbox(html, options) {
       "deepseek-v4.1-flash-1017-sg",
     ],
     failStatus: null,
+    customHandler: null,
   };
 
   async function mockFetch(url, optsArg) {
     const method = (optsArg && optsArg.method) || "GET";
     fetchCalls.push({ url, method, headers: (optsArg && optsArg.headers) || {}, body: (optsArg && optsArg.body) || null });
+    if (fetchState.customHandler) {
+      return await fetchState.customHandler(url, optsArg);
+    }
     if (url !== "https://api.hop-base.com/v1/models") {
       throw new Error("Mock network rejected unexpected URL: " + url);
     }
@@ -427,7 +441,130 @@ async function runTests() {
   assert(copiedProofTexts[5].includes("seedance-2-5-safe-polling.git"));
   assert.strictEqual(fetchCalls.length, fetchCountBeforeCompanionCopy, "Proof copy buttons must never trigger network calls");
 
-  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key), first_touch & CTA attribution, 6 proof copy buttons\n");
+  // Seedance nested poll extraction (task.status, task.outputs, task.usage.completion_tokens, root usage.cost_usd)
+  const sdPoll = api.extractPollInfo(
+    {
+      task: {
+        id: "vt_nested_1",
+        status: "completed",
+        outputs: ["https://cdn.example.com/sd_nested.mp4"],
+        usage: { completion_tokens: 108000 },
+      },
+      usage: { cost_usd: 0.8667, cost: 5.89356, currency: "CNY" },
+    },
+    "seedance"
+  );
+  assert.strictEqual(sdPoll.status, "completed");
+  assert.strictEqual(sdPoll.videoUrl, "https://cdn.example.com/sd_nested.mp4");
+  assert.strictEqual(sdPoll.actualCost, 0.8667);
+  assert.strictEqual(sdPoll.compTokens, 108000);
+
+  // Mode 2 ambiguous submit (timeout / 503 / 200 without task_id) -> persistent needs_verification, NOT failed/$0, survives reload
+  sessionStorage.setItem("hopbase_arena_api_key", "sk-mock-arena-key");
+  byId.blindToggle.checked = false;
+  byId.confirmSpendCheck.checked = true;
+  let postIdx = 0;
+  fetchState.customHandler = async (url, optsArg) => {
+    const method = (optsArg && optsArg.method) || "GET";
+    if (method === "POST") {
+      postIdx += 1;
+      if (postIdx === 1) {
+        // Simulate 503 upstream ambiguous error on left slot
+        return { ok: false, status: 503, json: async () => ({ error: { code: "service_unavailable", message: "Upstream 503" } }), text: async () => "" };
+      }
+      // Simulate 200 without task_id on right slot
+      return { ok: true, status: 200, json: async () => ({ ok: true }), text: async () => "" };
+    }
+    if (method === "GET" && url.includes("/v1/video/tasks/vt_verified_left")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ task: { id: "vt_verified_left", status: "completed", outputs: ["https://cdn.example.com/v.mp4"] }, usage: { cost_usd: 1.1029 } }),
+        text: async () => "",
+      };
+    }
+    throw new Error("Unexpected mock fetch: " + method + " " + url);
+  };
+  await api.startArenaRun();
+  const ambRun = api.state.runs[0];
+  assert.strictEqual(ambRun.slots.left.status, "needs_verification", "503 submit must be needs_verification, not failed");
+  assert.strictEqual(ambRun.slots.left.actual_cost_usd, null, "Ambiguous submit must never default to $0");
+  assert.strictEqual(ambRun.slots.left.completed_at, null);
+  assert.strictEqual(ambRun.slots.right.status, "needs_verification", "200 without task_id must be needs_verification");
+  assert.strictEqual(ambRun.slots.right.actual_cost_usd, null);
+  assert.strictEqual(byId.runArenaBtn.disabled, true, "Run button must stay disabled while needs_verification exists");
+  assert(byId.resumeBanner.innerHTML.includes("Pending") || byId.resumeBanner.innerHTML.includes("pending verification"));
+  assert(api.buildMarkdownScorecard(ambRun).includes("Pending (verify in Console)"));
+
+  // Reload simulation: persisted needs_verification + interrupted mid-POST submitting slot survive reload without auto-POST
+  const persistedRuns = JSON.parse(localStorage.getItem("hopbase_arena_runs_v1"));
+  persistedRuns[0].slots.right.status = "submitting";
+  persistedRuns[0].slots.right.task_id = null;
+  const reloaded = loadArena({
+    initialLocalStorage: { hopbase_arena_runs_v1: JSON.stringify(persistedRuns) },
+    initialSessionStorage: { hopbase_arena_api_key: "sk-mock-arena-key" },
+  });
+  assert.strictEqual(reloaded.fetchCalls.length, 0, "Reload must not auto-POST or poll unknown tasks");
+  const rRun = reloaded.api.state.runs[0];
+  assert.strictEqual(rRun.slots.left.status, "needs_verification");
+  assert.strictEqual(rRun.slots.right.status, "needs_verification", "Interrupted mid-POST submitting slot must upgrade to needs_verification on reload");
+  assert.strictEqual(reloaded.byId.runArenaBtn.disabled, true);
+  assert.strictEqual(reloaded.api.attachVerifiedTaskId("left", "   "), false, "Empty verified task_id must be rejected");
+
+  // Safe exit: mark both slots verified manually in Console -> unlocks new run without faking $0
+  assert.strictEqual(reloaded.api.markSlotVerifiedInConsole("left"), true);
+  assert.strictEqual(reloaded.api.markSlotVerifiedInConsole("right"), true);
+  assert.strictEqual(rRun.slots.left.status, "verified_manual");
+  assert.strictEqual(rRun.slots.left.actual_cost_usd, null);
+  reloaded.byId.confirmSpendCheck.checked = true;
+  reloaded.api.state.a = "kling-v4-5-preview";
+  reloaded.api.state.b = "kling-v4";
+  // Trigger update via confirm check change
+  await reloaded.byId.confirmSpendCheck.dispatch("change");
+  assert.strictEqual(reloaded.byId.runArenaBtn.disabled, false, "Safe console verification exit must unlock new matchup");
+
+  // Test AbortError timeout + definite 400 rejection + attachVerifiedTaskId ($0 GET resume, 0 POSTs)
+  const env2 = loadArena({
+    initialSessionStorage: { hopbase_arena_api_key: "sk-mock-arena-key" },
+  });
+  env2.byId.blindToggle.checked = false;
+  env2.byId.confirmSpendCheck.checked = true;
+  let postIdx2 = 0;
+  env2.fetchState.customHandler = async (url, optsArg) => {
+    const method = (optsArg && optsArg.method) || "GET";
+    if (method === "POST") {
+      postIdx2 += 1;
+      if (postIdx2 === 1) {
+        const abortErr = new Error("aborted");
+        abortErr.name = "AbortError";
+        throw abortErr;
+      }
+      return { ok: false, status: 400, json: async () => ({ error: { code: "invalid_request", message: "Bad param" } }), text: async () => "" };
+    }
+    if (method === "GET" && url.includes("/v1/video/tasks/vt_verified_left")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ task: { id: "vt_verified_left", status: "completed", outputs: ["https://cdn.example.com/v.mp4"] }, usage: { cost_usd: 1.1029 } }),
+        text: async () => "",
+      };
+    }
+    throw new Error("Unexpected mock fetch in env2: " + method + " " + url);
+  };
+  await env2.api.startArenaRun();
+  const r2 = env2.api.state.runs[0];
+  assert.strictEqual(r2.slots.left.status, "needs_verification", "AbortError timeout must be needs_verification");
+  assert.strictEqual(r2.slots.left.actual_cost_usd, null);
+  assert.strictEqual(r2.slots.right.status, "failed", "400 pre-acceptance error is definite unbilled failed");
+  assert.strictEqual(r2.slots.right.actual_cost_usd, 0);
+  const postsBeforeAttach = env2.fetchCalls.filter((c) => c.method === "POST").length;
+  assert.strictEqual(env2.api.attachVerifiedTaskId("left", "vt_verified_left"), true);
+  await new Promise((r) => setImmediate(r));
+  assert.strictEqual(env2.fetchCalls.filter((c) => c.method === "POST").length, postsBeforeAttach, "attachVerifiedTaskId must send 0 POSTs");
+  assert.strictEqual(r2.slots.left.status, "completed");
+  assert.strictEqual(r2.slots.left.actual_cost_usd, 1.1029);
+
+  process.stdout.write("PASS test_frontend.js: 39 video models x 3 res x 2 audio, 4 spotlight models, $0 preflight mock (incl. 401 & sessionStorage-only key), first_touch & CTA attribution, 6 proof copy buttons, Seedance nested poll & Mode 2 needs_verification reload/safe-exit\n");
 }
 
 function dumpSnippets(outPath) {
