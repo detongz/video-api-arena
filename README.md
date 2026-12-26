@@ -6,11 +6,14 @@
 
 Check Terms → Google / GitHub 1-click · [Backup registration link](https://api.hop-base.com/login?tab=register&inv=d8cb8ays) (same code without campaign tags) · [Pricing without a referral](https://hop-base.com/pricing)
 
-**Before You Pay (4-Step Decision Path):**
-1. Register via the link above (or use the neutral link without referral code) → **Check Terms → Google / GitHub 1-click**.
-2. Open the console **Recharge** page before paying to verify live credited amount, payment-method fee, and minimum top-up threshold (past Dec 23, 2026 preview showed `$10 (~$10.67 w/ card fee)`; live amounts vary; no free trial credit promised).
-3. Create an API key with the required model group and run read-only `$0 GET /v1/models` preflight.
-4. After your first real run, verify your settled charge in-account via terminal `usage.cost_usd` (final USD already including your group multiplier — do not multiply again) and Console → Usage CSV.
+### How do I check the first charge for a video?
+
+1. Compare estimates in Mode 1 without a key. If you already have an account, use your existing key.
+2. [Check model access locally](https://detongz.github.io/video-api-arena/#model-access-check) with `GET /v1/models` ($0). If the ID is missing, verify the key’s model group before paying.
+3. If you need funds, open **Recharge** in the console. Compare the fee, total due and amount credited. [Payment steps](https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card) · [Already paid but getting HTTP 402?](https://detongz.github.io/hopbase-api-skill/#check-402)
+4. [Look up the original task](https://detongz.github.io/video-api-arena/#resume-video). Compare its final `usage.cost_usd` with Console → Usage once per task ID. The group multiplier is included. If the field is missing, leave the charge pending.
+
+**Example only.** Two lookups of the same completed Kling task each show $0.40. Record $0.40 once. `usage.cost` shows that same charge in CNY.
 
 A zero-build, dark-mode **AI Video API Comparator & BYOK Blind A/B Arena** covering all **39 live video generation models** across **Kuaishou Kling 4.5 Preview / 4.0 / 3.0 / 2.6 / Avatar / Lip Sync** (16 models), **ByteDance Seedance 2.5 / 2.0** (12 models), **Alibaba Wan 3.0 & HappyHorse 1.1** (7 models), and **MiniMax Hailuo H3** (4 models) — plus a **2026-12-25 cross-modality spotlight** for GPT Image 2.6, Nano Banana 3, and DeepSeek V4.1 Flash Singapore on the same gateway.
 
@@ -166,7 +169,7 @@ The homepage **3 Real Integration Proofs** block (`#proofs`) packages three real
 
 1. **Seedance 2.5 / Kling 4.5 timeout handling (GET vs POST) → safe polling source:**
    - **Pain:** Accepted video tasks cannot be cancelled. Distinguish a **GET poll timeout** (when you already have `task_id` — safe to resume free `GET /v1/video/tasks/{task_id}`) from a **POST submit timeout** (no `task_id` received — blindly re-POSTing risks creating a second separately billed task if the first submit was accepted). Kling 4.5 Preview (`kling-v4-5-preview`) 1080p list is `$0.2206/s` (5s = `$1.103` list before group multiplier); Seedance 2.5 `duration: -1` pre-authorizes up to 30s. Polling `GET` is `$0`.
-   - **Source:** [`detongz/seedance-2-5-safe-polling`](https://github.com/detongz/seedance-2-5-safe-polling) — zero-dependency Python client with `submit_once()` single-POST guard, free `GET /v1/video/tasks` inspection, and `--resume-task-id` with 0 POSTs (**30/30 offline mock & SEO tests passing**). **Shared/concurrent account caveat:** on a shared account, even a single new task in `GET /v1/video/tasks` can belong to another submitter — if you lost the ID, verify ownership before resuming (default client stops on missing ID; `--single-writer-recovery` is opt-in for single-writer accounts only). Kling 4.5 uses the same async submit/poll paths; Arena Mode 2 persists received `task_id` values in `localStorage` and flags ambiguous submits (timeout/disconnect/5xx/missing ID) as pending verification instead of failing/re-POSTing.
+   - **Source:** [`detongz/seedance-2-5-safe-polling`](https://github.com/detongz/seedance-2-5-safe-polling) — zero-dependency Python client with `submit_once()` single-POST guard, free `GET /v1/video/tasks` inspection, and `--resume-task-id` with 0 POSTs ([36/36 offline checks passed at 3c49967](https://github.com/detongz/seedance-2-5-safe-polling/tree/3c49967)). **Shared/concurrent account caveat:** on a shared account, even a single new task in `GET /v1/video/tasks` can belong to another submitter — if you lost the ID, verify ownership before resuming (default client stops on missing ID; `--single-writer-recovery` is opt-in for single-writer accounts only). Kling 4.5 uses the same async submit/poll paths; Arena Mode 2 persists received `task_id` values in `localStorage` and flags ambiguous submits (timeout/disconnect/5xx/missing ID) as pending verification instead of failing/re-POSTing.
    - **Verifiable bill:** For [Kling](https://hop-base.com/en/docs/media/kling) and [Seedance](https://hop-base.com/en/docs/media/seedance), count each unique `task_id`'s terminal root `usage.cost_usd` once — it already includes your key-group multiplier (do not multiply again; not CNY `usage.cost`). Separate failed jobs (`$0` when unbilled) and pending/in-progress jobs (awaiting settlement) from settled charges.
 2. **GPT Image 1.5 → 2.6 retirement + `>40s fake HTTP 200` → 3-step `usage.cost_usd` reconciliation:**
    - **Pain:** `gpt-image-1.5` is absent from the 2026-12-25 live pricing feed and model table (removed IDs drop from `GET /v1/models` and return `404 model_not_found`). Migrate to `gpt-image-2.6-flare` / `gpt-image-2.6-sunburst` (`size: "auto"` or `WIDTHxHEIGHT`, never `"1K"`; omit `response_format`, always `b64_json`). Past ~40s the server sends HTTP `200` + whitespace keep-alives, so status stays `200` even on later failure.
@@ -202,7 +205,7 @@ Below the three core proofs, `#proofs` also carries three compact companion card
   - Use OpenAI Images `POST /v1/images/generations` (`prompt`), not Gemini `:generateContent`; `/v1/images/edits` is `404` on `Gemini Official Direct (Enterprise)`.
   - Live-verified reference tiers `1K` $0.0336 / `2K` $0.0504 / `4K` $0.1134 (`8k` $0.3402 at `n ≤ 1` in feed); official **all-or-nothing** parallel generation (if any image fails, the whole request fails and is not billed); reconcile via `usage.cost_usd`.
 - **Safe-polling repo & live self-check entries (`#proofSafePollingToolkitEntry`):**
-  - Repo: https://github.com/detongz/seedance-2-5-safe-polling — updated on `main` (`1cb255d` / `6b0c894`) with **30/30 unit tests passing** (`python3 -m unittest discover -s tests -v`, `Ran 30 tests … OK`; default stops on missing ID, `--single-writer-recovery` opt-in).
+  - [Seedance 2.5 client at 3c49967](https://github.com/detongz/seedance-2-5-safe-polling/tree/3c49967) · **36/36 offline checks passed** (34 client and compatibility checks, 2 documentation checks). The pending lock covers one host using the same state file. Missing IDs stop the client by default. Only use `--single-writer-recovery` with a single submitter.
   - Live tool entries (EP0–EP5 实测入口):
     - Nano Banana 3 batch calculator (`1–1000` images, `n ≤ 10/5/2` split): https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch
     - DeepSeek V4.1 Flash live peak/off-peak clock (`PEAK 1x` / `OFF-PEAK 0.5x` UTC+8, DeepSeek official public time policy): https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock
@@ -283,7 +286,7 @@ The suite covers `sync_models.py` offline normalization, static HTML/JSON parity
 | Repo | Purpose |
 | --- | --- |
 | [**video-api-arena**](https://github.com/detongz/video-api-arena) ([Live App](https://detongz.github.io/video-api-arena/)) | Side-by-side spec/cost/payload comparator & BYOK blind A/B video runner (39 live video models, synced 2026-12-25) |
-| [**seedance-2-5-safe-polling**](https://github.com/detongz/seedance-2-5-safe-polling) | Zero-dependency Seedance 2.5 safe-polling client preventing blind POST retries on timeouts (30/30 offline tests passing) |
+| [**seedance-2-5-safe-polling**](https://github.com/detongz/seedance-2-5-safe-polling) | Zero-dependency Seedance 2.5 safe-polling client preventing blind POST retries on timeouts (36 offline checks at 3c49967) |
 | [**hopbase-api-skill**](https://github.com/detongz/hopbase-api-skill) ([Live Skill Page](https://detongz.github.io/hopbase-api-skill/)) | Installable `SKILL.md` + portable `plugin.json` + read-only env checker for Claude Code, Codex CLI, Cursor & OpenCode |
 | [**video-api-cost-calculator**](https://github.com/detongz/video-api-cost-calculator) ([Live App](https://detongz.github.io/video-api-cost-calculator/)) | Monthly AI video budget estimator & zero-dep Python CLI |
 | [**llm-gateway-429-bench**](https://github.com/detongz/llm-gateway-429-bench) | Zero-dep CLI to verify LLM gateway TTFT, SSE streaming & 429 failover |
@@ -297,5 +300,5 @@ The suite covers `sync_models.py` offline normalization, static HTML/JSON parity
 - Verified API contracts: `https://hop-base.com/llms.txt` (doc `Last updated: 2026-12-17`, re-checked `2026-12-25`) and `https://hop-base.com/en/llms-full.txt` (checked `2026-12-25`)
 - Claude Code manual setup reference: `https://hop-base.com/en/docs/tools/claude-code` (checked `2026-12-25`); HK/SG direct no-VPN root-URL behavior live-tested `2026-12-25`
 - Partner / referral link (disclosed): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena (backup link without UTM: https://api.hop-base.com/login?tab=register&inv=d8cb8ays) — I may earn a referral commission on eligible purchases through this partner link, at no extra cost to you (your pricing and official list prices are unchanged; no commission is earned merely from signup). Official pricing page without a referral code: https://hop-base.com/pricing (or use your existing account).
-- Minimum top-up vs. generation charges (`$10 (~$10.67 w/ card fee)`): Cost estimates and BYOK runs count **generation charges only** and exclude deposits and payment-method fees. In a past Dec 23, 2026 card checkout preview, self-paid top-ups showed a **$10 minimum deposit** — **$10 (~$10.67 w/ card fee)** (**$0.67** card fee, **$10.67** charged for **$10** in credit). Live amounts, thresholds, and payment methods vary by account; always check the live **Recharge** page in your console before paying. No free trial credit is promised.
+- Generation estimates exclude payment fees. [Check your top-up](https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card) before comparing the final task cost with Usage.
 - License: [MIT](LICENSE)

@@ -991,20 +991,21 @@
         <span style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;max-width:780px;">Disclosure: I may earn a commission on eligible purchases through this partner link, at no extra cost to you (your pricing does not change). No free trial credit or free key is promised here.</span>
       </div>
 
-      <div class="notice-box info" id="prePaymentPath" style="margin-bottom:20px;font-size:0.84rem;line-height:1.55;">
-        <strong>Before You Pay — 4-Step Verification Path:</strong>
+      <div class="notice-box info" id="prePaymentPath" style="scroll-margin-top:92px;margin-bottom:20px;font-size:0.84rem;line-height:1.55;">
+        <strong>How do I check the first charge for a video?</strong>
         <ol style="margin:6px 0 0 18px;padding:0;">
-          <li><strong>Register:</strong> open the link above (or the <a class="proof-link" href="#clean-link-footer">clean link without referral code</a> below) → <strong>Check Terms → Google / GitHub 1-click</strong>.</li>
-          <li><strong>Check Recharge before paying:</strong> open the console <strong>Recharge</strong> page to inspect live credited amount, payment-method fee, and minimum top-up threshold before sending funds (a past Dec 23, 2026 checkout preview showed <strong>$10 (~$10.67 w/ card fee)</strong>; live fees and thresholds vary by account and method).</li>
-          <li><strong>Verify at $0:</strong> create a key with the model group you need and run read-only <code>GET /v1/models</code> (<strong>$0</strong>, no balance required).</li>
-          <li><strong>Check first settlement in-account:</strong> after your first real call, <a class="proof-link" href="#resume-video">check the existing task</a> and compare terminal <code>usage.cost_usd</code> (final USD already including your group multiplier) and Console → Usage CSV.</li>
+          <li><strong>Compare first.</strong> Mode 1 shows estimates without a key. If you have an account, use your existing key. New users can register above.</li>
+          <li><strong>Verify access before paying.</strong> Run the <a class="proof-link" href="#model-access-check">local <code>GET /v1/models</code> check</a> ($0). If the model ID is missing, check the key’s model group first.</li>
+          <li><strong>Adding funds?</strong> In the console, open <strong>Recharge</strong>. Compare the fee, total due and credit you’ll receive. <a class="proof-link" href="https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card">Payment steps</a> · <a class="proof-link" href="https://detongz.github.io/hopbase-api-skill/#check-402">Already paid but getting HTTP 402?</a></li>
+          <li><strong>Count each task once.</strong> <a class="proof-link" href="#resume-video">Look up the original task</a> and compare its final <code>usage.cost_usd</code> with Console → Usage. The group multiplier is included. If the field is missing, leave the charge pending.</li>
         </ol>
+        <p style="margin:8px 0 0"><strong>Example only.</strong> Two lookups of the same completed Kling task each show $0.40. Record $0.40 once. <code>usage.cost</code> shows that same charge in CNY.</p>
       </div>
 
       <div class="mode-tabs" role="tablist" aria-label="Arena modes">
         <button type="button" id="tabCompare" class="mode-tab active" role="tab" aria-selected="true" aria-controls="modeCompare">
           <span class="mode-tab-title">Mode 1: Spec, Cost &amp; Payload Comparator <span class="badge badge-cyan">Keyless · Instant</span></span>
-          <span class="mode-tab-desc">Exact official list rates, transparent cost formulas, JSON request bodies, and 1-click cURL / Python async runners.</span>
+          <span class="mode-tab-desc">Compare rates and payloads. Preview cURL or Python offline, then choose whether to look up a task or create one.</span>
         </button>
         <button type="button" id="tabArena" class="mode-tab" role="tab" aria-selected="false" aria-controls="modeArena">
           <span class="mode-tab-title">Mode 2: BYOK Blind A/B Arena Runner <span class="badge badge-green">Optional API Key</span></span>
@@ -1060,7 +1061,7 @@
             <p>
               Open-source zero-dependency client:
               <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling" target="_blank" rel="noopener">https://github.com/detongz/seedance-2-5-safe-polling</a><br>
-              Verified 30/30 offline mock &amp; SEO tests passing (re-run from <code>main</code> via stdlib <code>unittest</code>: <code>Ran 30 tests … OK</code>). Scope note: this client targets Seedance 2.5 model IDs (stops by default on missing ID; <code>--single-writer-recovery</code> is opt-in); Kling 4.5 shares the same async submit/poll paths, and this Arena's Mode 2 persists received <code>task_id</code> values in <code>localStorage</code> and flags ambiguous submits as pending verification instead of failing/re-POSTing.
+              At <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling/tree/3c49967">3c49967</a>, 36/36 offline checks passed (34 client and compatibility checks, 2 documentation checks). If a submission is unresolved, restarting with the same state file on the same host blocks another POST. Verify ownership separately on shared accounts.
             </p>
             <ul style="margin:5px 0 0 18px;padding:0;">
               <li><code>submit_once()</code> raises <code>SingleSubmitGuardError</code> on a 2nd POST; never auto-POSTs on timeout, 429, or 5xx.</li>
@@ -1070,7 +1071,7 @@
 cd seedance-2-5-safe-polling
 python3 -m unittest discover -s tests -v</code></pre>
             <div class="proof-actions">
-              <button type="button" class="btn-mini" id="copySafePollVerifyBtn">Copy 30-Test Verify Commands</button>
+              <button type="button" class="btn-mini" id="copySafePollVerifyBtn">Copy offline test commands</button>
             </div>
           </div>
 
@@ -1256,13 +1257,13 @@ claude</code></pre>
               <span class="proof-label src">源码 · Repository &amp; Test Entry</span>
               <p>
                 <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling" target="_blank" rel="noopener">https://github.com/detongz/seedance-2-5-safe-polling</a><br>
-                Updated on <code>main</code> (<code>1cb255d</code> / <code>6b0c894</code>): <strong>30/30 unit tests passing</strong> (<code>Ran 30 tests … OK</code>, stdlib <code>unittest</code>; default stops on missing ID, <code>--single-writer-recovery</code> opt-in). Zero third-party dependencies; targets Seedance 2.5 IDs.
+                Seedance 2.5 client at <a class="proof-link" href="https://github.com/detongz/seedance-2-5-safe-polling/tree/3c49967">3c49967</a> · <strong>36/36 offline checks passed</strong>. A missing ID stops the client by default. Only use <code>--single-writer-recovery</code> if one process submits every job on the account.
               </p>
 <pre><code id="safePollingEntrySnippet">git clone https://github.com/detongz/seedance-2-5-safe-polling.git
 cd seedance-2-5-safe-polling
 python3 -m unittest discover -s tests -v</code></pre>
               <div class="proof-actions">
-                <button type="button" class="btn-mini" id="copySafePollingEntryBtn">Copy Clone + 30-Test Verify</button>
+                <button type="button" class="btn-mini" id="copySafePollingEntryBtn">Copy clone and test commands</button>
               </div>
               <p style="margin:8px 0 4px;"><strong>EP0–EP5 实测入口 (Live Self-Check Links):</strong></p>
               <ul style="margin:0 0 0 18px;padding:0;">
@@ -1492,7 +1493,7 @@ claude</code></pre>
             Note: <code>~/.claude/settings.json</code> <code>env</code> values override shell variables (check both on 401/404). <code>Claude Max (ccmax)</code> keys work only inside the Claude Code client; raw Anthropic SDK calls need another Claude group (e.g. <code>Claude Max Enterprise</code>). Latest Claude IDs on 2026-12-25 include <code>claude-opus-5-6</code> ($4/$20 per 1M tok) and <code>claude-sonnet-5-6</code> ($2/$10 per 1M tok) — confirm scope with <code>GET /v1/models</code>.
           </div>
         </div>
-        <div>
+        <div id="model-access-check" style="scroll-margin-top:100px;min-width:0">
           <div class="code-header"><strong>Zero-Cost <code>GET /v1/models</code> Self-Check (Python stdlib)</strong><button type="button" class="btn-mini" id="copyPreflightPyBtn">Copy Python</button></div>
 <pre><code id="preflightPySnippet">import json, os, urllib.request
 
@@ -1976,7 +1977,7 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
         Async API endpoints and request shapes are verified against <a href="https://hop-base.com/llms.txt" target="_blank" rel="noopener">hop-base.com/llms.txt</a> (doc version 2026-12-17, re-checked <!-- SYNC:DATE_START -->2026-12-25<!-- SYNC:DATE_END -->) and <a href="https://hop-base.com/en/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a>. Reconcile real charges once per unique <code>task_id</code> via terminal <code>usage.cost_usd</code> (already includes your group multiplier).
         This tool contains <strong>zero fabricated latency benchmarks or synthetic video samples</strong>.
         I may earn a referral commission on eligible purchases through our disclosed partner referral link (<a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena" target="_blank" rel="sponsored noopener" data-cta="referral">api.hop-base.com/login?tab=register&amp;inv=d8cb8ays</a>, backup link without UTM: <a href="https://api.hop-base.com/login?tab=register&inv=d8cb8ays" target="_blank" rel="sponsored noopener" data-backup-link="1">api.hop-base.com/login?tab=register&amp;inv=d8cb8ays</a>), at no extra cost to you (your pricing does not change; no commission is earned merely from signup). You can always inspect pricing directly at <a href="https://hop-base.com/pricing" target="_blank" rel="noopener">hop-base.com/pricing</a> or use our <a href="https://api.hop-base.com/login" target="_blank" rel="noopener" data-clean-link="1" style="font-size:0.78rem;">Clean link without referral code</a>.
-        Minimum top-up notice: <strong>$10 (~$10.67 w/ card fee)</strong> in a past Dec 23, 2026 card checkout preview ($10 credit + $0.67 card fee). Cost estimates and BYOK runs count generation charges only and exclude account deposits and payment-method fees; live top-up thresholds and fees vary by account and method — always check the live <strong>Recharge</strong> page in your console before paying. No free trial credit is promised.
+        The estimate covers video generation. Review any separate payment fee and account credit at checkout. <a href="https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card" rel="noopener">How to check a top-up</a> · <a href="https://detongz.github.io/hopbase-api-skill/#check-402" rel="noopener">Troubleshoot HTTP 402</a>.
         Released under the MIT License.
       </div>
     </div>

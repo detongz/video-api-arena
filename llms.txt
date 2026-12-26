@@ -40,9 +40,10 @@ All HopBase figures are unmodified official USD `list_price` before group multip
 
 ## Signup & Disclosure
 
-- **Partner referral signup link (disclosed — no extra cost to you; maintainer may earn a referral commission on eligible purchases, not merely on signup):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt
+- **Partner referral signup link (disclosed — no extra cost to you; maintainer may earn a referral commission on eligible purchases, not merely on signup):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt&utm_medium=reference&utm_campaign=video_api_arena
   Backup link (if UTM params are stripped, keeps `tab=register&inv=d8cb8ays`): https://api.hop-base.com/login?tab=register&inv=d8cb8ays
   For models actually listed on HopBase (Seedance 2.5 / 2.0, Kling 4.5 / 4.0, Nano Banana 3, DeepSeek V4.1 SG, Claude models) — HopBase has no Seedance 2.6 and no Veo. Check Terms → Google / GitHub 1-click.
-- **Pre-payment verification & minimum top-up $10 (~$10.67 w/ card fee):** before paying, inspect the console top-up page for live credited amount, payment-method fee, and minimum threshold (a past Dec 23, 2026 checkout preview showed $10 minimum deposit + $0.67 card fee = $10.67; live amounts vary by account/method). Run `$0 GET /v1/models` first, then verify your first settled `usage.cost_usd` in-account. No free trial credit or free generation key is promised.
+- Before paying, [check the model ID](https://detongz.github.io/video-api-arena/#model-access-check) via the read-only `GET /v1/models` endpoint ($0). Review payment fees and credited funds [at checkout](https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card). [Check remaining limits for HTTP 402](https://detongz.github.io/hopbase-api-skill/#check-402).
+- Once a video finishes, count the final `usage.cost_usd` once per unique task ID. Repeated polls show the same charge. Missing cost is pending. An unknown submission requires verification before another POST.
 - Clean link without referral code: https://api.hop-base.com/login
 - Clean official site & pricing (no referral code): https://hop-base.com/ and https://hop-base.com/pricing

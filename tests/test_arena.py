@@ -328,13 +328,27 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
 
         for rel in ["index.html", "README.md"]:
             t = (REPO_ROOT / rel).read_text(encoding="utf-8")
-            self.assertIn("$10 (~$10.67 w/ card fee)", t)
+            self.assertIn("Record $0.40 once", t)
+            self.assertIn("3c49967", t)
+            self.assertIn("36/36 offline checks passed", t)
             self.assertIn("referral commission", t)
             self.assertIn("usage.cost_usd", t)
             self.assertIn("Seedance 2.6", t)
             self.assertIn("Veo", t)
             self.assertIn('ANTHROPIC_BASE_URL="https://api.hop-base.com"', t)
             self.assertNotIn('ANTHROPIC_BASE_URL="https://api.hop-base.com/v1"', t)
+
+    def test_first_payment_path(self):
+        for rel in ("index.html", "README.md", "llms.txt"):
+            text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("$10.67", text, rel)
+            self.assertNotIn("minimum top-up $10", text.lower(), rel)
+            self.assertIn("https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card", text, rel)
+            self.assertIn("https://detongz.github.io/hopbase-api-skill/#check-402", text, rel)
+            self.assertIn("#model-access-check", text, rel)
+        html = HTML_PATH.read_text(encoding="utf-8")
+        self.assertEqual(html.count('id="model-access-check"'), 1)
+        self.assertIn('href="#resume-video"', html.split('id="prePaymentPath"', 1)[1].split('</ol>', 1)[0])
 
     def test_seo_geo_files_and_jsonld_valid(self):
         import xml.etree.ElementTree as ET
@@ -398,6 +412,8 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
                 self.assertEqual(qs.get("inv"), ["d8cb8ays"])
                 if "utm_source" in qs:
                     self.assertEqual(qs.get("utm_source"), ["llms_txt"])
+                    self.assertEqual(qs.get("utm_medium"), ["reference"])
+                    self.assertEqual(qs.get("utm_campaign"), ["video_api_arena"])
 
         html_text = HTML_PATH.read_text(encoding="utf-8")
         head = html_text.split("<head>", 1)[1].split("</head>", 1)[0]
@@ -426,7 +442,7 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
         for marker in ('id="proofAntiDoubleBilling"', 'id="proofGptImageMigration"', 'id="proofHkSgClaudeDeepseek"'):
             self.assertIn(marker, html)
         self.assertIn("https://github.com/detongz/seedance-2-5-safe-polling", html)
-        self.assertIn("30/30 offline mock", html)
+        self.assertIn("36/36 offline checks passed", html)
         self.assertIn("Seedance 2.5 / Kling 4.5", html)
         self.assertIn("GPT Image 1.5 → 2.6", html)
         self.assertIn(">40s fake HTTP 200", html)
@@ -509,7 +525,7 @@ class CtaReferralLinkTests(unittest.TestCase):
             'ANTHROPIC_BASE_URL="https://api.hop-base.com"', "output_config", "$4", "$20",
             "Nano Banana 3 4 坑速查", "gemini-nano-banana-3", "mask", 'background: "transparent"',
             "stream: true", "$0.0336", "$0.0504", "$0.1134", "all-or-nothing",
-            "https://github.com/detongz/seedance-2-5-safe-polling", "30/30 unit tests passing", "1cb255d",
+            "https://github.com/detongz/seedance-2-5-safe-polling", "36/36 offline checks passed", "3c49967",
             "--single-writer-recovery",
             "EP0–EP5 实测入口",
             "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
@@ -547,7 +563,7 @@ class CtaReferralLinkTests(unittest.TestCase):
         readme = README_PATH.read_text(encoding="utf-8")
         for needle in (
             "EP0–EP5 实测入口", "ccmax", "budget_tokens", "Nano Banana 3 4 坑速查",
-            "30/30 unit tests passing", "1cb255d",
+            "36/36 offline checks passed", "3c49967",
             "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
             "https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock",
             self.README_CTA,
