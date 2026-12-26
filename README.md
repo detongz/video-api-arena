@@ -2,9 +2,9 @@
 
 **Live Web App:** https://detongz.github.io/video-api-arena/ · **Companion Agent Skill:** https://detongz.github.io/hopbase-api-skill/
 
-**Get a HopBase API key (partner referral link, disclosed):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena — I may earn a referral commission on eligible purchases through this partner link, at no extra cost to you (your pricing does not change; no commission is earned merely from signup).
+**[Register for HopBase](https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena)** · Partner link. I may earn a commission on qualifying purchases at no extra cost to you.
 
-Check Terms → Google / GitHub 1-click · **Backup registration link (if UTM params are stripped, keeps `tab=register&inv=d8cb8ays`):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays · **Neutral option (no referral code):** https://hop-base.com/pricing
+Check Terms → Google / GitHub 1-click · [Backup registration link](https://api.hop-base.com/login?tab=register&inv=d8cb8ays) (same code without campaign tags) · [Pricing without a referral](https://hop-base.com/pricing)
 
 **Before You Pay (4-Step Decision Path):**
 1. Register via the link above (or use the neutral link without referral code) → **Check Terms → Google / GitHub 1-click**.
@@ -207,7 +207,7 @@ Below the three core proofs, `#proofs` also carries three compact companion card
     - Nano Banana 3 batch calculator (`1–1000` images, `n ≤ 10/5/2` split): https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch
     - DeepSeek V4.1 Flash live peak/off-peak clock (`PEAK 1x` / `OFF-PEAK 0.5x` UTC+8, DeepSeek official public time policy): https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock
     - In-page $0 preflight: https://detongz.github.io/video-api-arena/#gatewayPreflight · Spotlight runners: https://detongz.github.io/video-api-arena/#spotlight
-  - Console CTA (Check Terms → Google / GitHub 1-click): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena
+  - Console CTA (Check Terms → Google / GitHub 1-click): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena
 
 ### Live Video Walkthroughs & Guides (2026-12-25)
 
@@ -227,9 +227,22 @@ Below the three core proofs, `#proofs` also carries three compact companion card
   - Exact matched pricing tier & official USD list rate
   - Transparent pre-run cost formula plus an explicit `usage.cost_usd` reconciliation reminder
   - Exact async submit & poll endpoints (`/v1/video/generate` + `/v1/video/tasks/{task_id}`, or Alibaba Wan/HappyHorse native `/api/v1/services/aigc/video-generation/video-synthesis` + `/api/v1/tasks/{task_id}`)
-  - Copy-ready **JSON request body**, **cURL (Submit + Poll + reconciliation comment)**, and **Python 3 stdlib Async Runner** that prints `usage.cost_usd` and `usage.cost` on terminal status
+  - Copy a JSON payload or a cURL or Python 3 script. Both video scripts preview offline by default.
 - Inspect the **2026-12-25 Spotlight** panel below the catalog for `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`, `gemini-nano-banana-3`, and `deepseek-v4.1-flash-1017-sg` payloads & runners, and use the **Claude Code HK/SG + $0 Preflight** panel at any time.
 - Share exact matchups via URL query parameters (e.g. `?a=kling-v4-5-preview&b=kling-v4&sec=10&res=480p`).
+
+#### Check an existing video without submitting another one
+
+Open the [video comparison](https://detongz.github.io/video-api-arena/#resume-video), select the original model and save its script. Run it without arguments to preview the payload offline. For a lookup, set `HOPBASE_API_KEY` locally and replace `VERIFIED_ID` with the ID from your receipt.
+
+| Action | cURL · one lookup | Python 3 · bounded polling |
+| --- | --- | --- |
+| Offline preview | `sh clip.sh` | `python3 clip.py` |
+| Check the original task with GET only | `sh clip.sh --resume VERIFIED_ID` | `python3 clip.py --resume VERIFIED_ID` |
+
+Each explicit `--submit` can create a new billable job. cURL prints the submit response for you to save. Python prints the ID and polls. Neither script reads an old shell `TASK_ID`. After a lost response, verify ownership in logs and Console before resuming. On a shared account even one recent match can belong to another user.
+
+Use the [video task route](https://hop-base.com/en/docs/api-reference/video-task) for Seedance or Kling and the [native Wan route](https://hop-base.com/en/docs/media/bailian) for Wan. Count terminal `usage.cost_usd` once per unique task. A missing amount stays pending.
 
 ### Mode 2 — BYOK Blind A/B Arena Runner (Optional API Key)
 - **Strict `sessionStorage`-only API key handling:** Your key is never written to `localStorage`, URL parameters, or logs, and is sent exclusively from your browser to `https://api.hop-base.com`.
@@ -283,6 +296,6 @@ The suite covers `sync_models.py` offline normalization, static HTML/JSON parity
 - Official live pricing API: `https://api.hop-base.com/api/v1/models/pricing` ([pricing page](https://hop-base.com/pricing), live snapshot `2026-12-25`, `2026-12-25T00:58:06+08:00`)
 - Verified API contracts: `https://hop-base.com/llms.txt` (doc `Last updated: 2026-12-17`, re-checked `2026-12-25`) and `https://hop-base.com/en/llms-full.txt` (checked `2026-12-25`)
 - Claude Code manual setup reference: `https://hop-base.com/en/docs/tools/claude-code` (checked `2026-12-25`); HK/SG direct no-VPN root-URL behavior live-tested `2026-12-25`
-- Partner / referral link (disclosed): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena (backup link without UTM: https://api.hop-base.com/login?tab=register&inv=d8cb8ays) — I may earn a referral commission on eligible purchases through this partner link, at no extra cost to you (your pricing and official list prices are unchanged; no commission is earned merely from signup). Official pricing page without a referral code: https://hop-base.com/pricing (or use your existing account).
+- Partner / referral link (disclosed): https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena (backup link without UTM: https://api.hop-base.com/login?tab=register&inv=d8cb8ays) — I may earn a referral commission on eligible purchases through this partner link, at no extra cost to you (your pricing and official list prices are unchanged; no commission is earned merely from signup). Official pricing page without a referral code: https://hop-base.com/pricing (or use your existing account).
 - Minimum top-up vs. generation charges (`$10 (~$10.67 w/ card fee)`): Cost estimates and BYOK runs count **generation charges only** and exclude deposits and payment-method fees. In a past Dec 23, 2026 card checkout preview, self-paid top-ups showed a **$10 minimum deposit** — **$10 (~$10.67 w/ card fee)** (**$0.67** card fee, **$10.67** charged for **$10** in credit). Live amounts, thresholds, and payment methods vary by account; always check the live **Recharge** page in your console before paying. No free trial credit is promised.
 - License: [MIT](LICENSE)

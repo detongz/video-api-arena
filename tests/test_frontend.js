@@ -586,6 +586,7 @@ function dumpSnippets(outPath) {
         poll_endpoint: m.poll_endpoint,
         payload,
         code: api.buildPython(m, payload),
+        shell: api.buildCurl(m, payload),
       });
     }
   }

@@ -176,11 +176,11 @@ def forbid_network(*args, **kwargs):
     raise AssertionError("Real socket network access is forbidden during mock tests")
 
 
-def exec_mocked(code, mock_net):
+def exec_mocked(code, mock_net, args=()):
     ast.parse(code)
     buf = io.StringIO()
     env_patch = mock.patch.dict(os.environ, {"HOPBASE_API_KEY": MOCK_KEY, "ANTHROPIC_AUTH_TOKEN": MOCK_KEY}, clear=False)
-    with env_patch:
+    with env_patch, mock.patch.object(sys, "argv", ["clip.py"] + list(args)):
         with mock.patch.object(urllib.request, "urlopen", mock_net), \
              mock.patch.object(socket, "socket", forbid_network), \
              mock.patch.object(socket, "create_connection", forbid_network), \
@@ -321,7 +321,8 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
             for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", text):
                 cleaned = url.rstrip(",.;:)")
                 self.assertTrue(
-                    cleaned.startswith(allowed_inv_prefix) or cleaned == allowed_backup_inv,
+                    cleaned.startswith(allowed_inv_prefix) or cleaned == allowed_backup_inv
+                    or (rel in ("README.md", "tests/test_arena.py") and cleaned == CtaReferralLinkTests.README_CTA),
                     "Referral URL missing required UTM template or exact backup link in {}: {}".format(rel, url),
                 )
 
@@ -443,6 +444,7 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
 
 
 class CtaReferralLinkTests(unittest.TestCase):
+    README_CTA = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github&utm_medium=readme&utm_campaign=video_api_arena"
     CANONICAL = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign=video_api_arena"
 
     def _parse_anchors(self, html_text):
@@ -548,7 +550,7 @@ class CtaReferralLinkTests(unittest.TestCase):
             "30/30 unit tests passing", "1cb255d",
             "https://detongz.github.io/video-api-cost-calculator/#nano-banana-3-batch",
             "https://detongz.github.io/video-api-cost-calculator/#deepseek-peak-clock",
-            canonical,
+            self.README_CTA,
         ):
             self.assertIn(needle, readme)
 
@@ -613,7 +615,7 @@ class CtaReferralLinkTests(unittest.TestCase):
         import urllib.parse
 
         readme = README_PATH.read_text(encoding="utf-8")
-        self.assertGreaterEqual(readme.count(self.CANONICAL), 2)
+        self.assertGreaterEqual(readme.count(self.README_CTA), 2)
         self.assertNotIn('href="https://api.hop-base.com/login"', readme)
         bare_login_urls = re.findall(r"https://api\.hop-base\.com/login(?![\w?&])", readme)
         self.assertEqual(bare_login_urls, [], "README must not contain bare /login URLs")
@@ -624,7 +626,7 @@ class CtaReferralLinkTests(unittest.TestCase):
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(cleaned).query)
             self.assertEqual(qs.get("inv"), ["d8cb8ays"], cleaned)
             self.assertEqual(qs.get("tab"), ["register"], cleaned)
-            self.assertIn(cleaned, (self.CANONICAL, backup_url), cleaned)
+            self.assertIn(cleaned, (self.README_CTA, backup_url), cleaned)
 
 
 class SnippetCompileAndMockExecutionTests(unittest.TestCase):
@@ -651,7 +653,7 @@ class SnippetCompileAndMockExecutionTests(unittest.TestCase):
                 code = item["code"]
                 self.assertIsNotNone(ast.parse(code))
                 net = MockNetwork("normal")
-                out = exec_mocked(code, net)
+                out = exec_mocked(code, net, ["--submit"] if item["kind"] == "video" else [])
                 self.assertIn("usage.cost_usd", out)
                 if item["kind"] == "video":
                     posts = [c for c in net.calls if c[0] == "POST"]
@@ -674,25 +676,77 @@ class SnippetCompileAndMockExecutionTests(unittest.TestCase):
             # Null-usage edge case on terminal response must report pending without crashing
             for proto in ("kling", "seedance", "bailian_wan", "minimax"):
                 sample = next(x for x in items if x["kind"] == "video" and x["protocol"] == proto)
-                out_null = exec_mocked(sample["code"], MockNetwork("none"))
+                out_null = exec_mocked(sample["code"], MockNetwork("none"), ["--submit"])
                 self.assertIn("pending", out_null.lower())
                 self.assertIn("None", out_null)
 
             # Seedance nested task.outputs and bounded MAX_POLLS termination (no infinite loop, 1 POST only)
             sd_sample = next(x for x in items if x["kind"] == "video" and x["protocol"] == "seedance")
             net_sd = MockNetwork("normal")
-            out_sd = exec_mocked(sd_sample["code"], net_sd)
+            out_sd = exec_mocked(sd_sample["code"], net_sd, ["--submit"])
             self.assertIn("https://cdn.example.com/seedance.mp4", out_sd)
             self.assertIn("0.12345678", out_sd)
             self.assertEqual(len([c for c in net_sd.calls if c[0] == "POST"]), 1)
 
             net_stuck = MockNetwork("stuck")
-            out_stuck = exec_mocked(sd_sample["code"].replace("MAX_POLLS = 180", "MAX_POLLS = 3"), net_stuck)
+            out_stuck = exec_mocked(sd_sample["code"].replace("MAX_POLLS = 180", "MAX_POLLS = 3"), net_stuck, ["--submit"])
             self.assertIn("Poll cap (3) reached", out_stuck)
             self.assertEqual(len([c for c in net_stuck.calls if c[0] == "POST"]), 1)
             self.assertEqual(len([c for c in net_stuck.calls if c[0] == "GET"]), 3)
         finally:
             shutil.rmtree(tmpdir)
+
+    def test_video_scripts_require_explicit_action(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dump = pathlib.Path(folder) / "examples.json"
+            self.run_node(["tests/test_frontend.js", "--dump-snippets", str(dump)])
+            examples = json.loads(dump.read_text())
+            # Only the local fake curl is on PATH. No inherited credentials.
+            fake = pathlib.Path(folder) / "curl"
+            fake.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            fake.chmod(0o700)
+            env = {"PATH": folder, "TASK_ID": "stale_id", "HOPBASE_API_KEY": MOCK_KEY}
+            for proto in ("seedance", "kling", "bailian_wan", "minimax"):
+                sample = next(x for x in examples if x["protocol"] == proto)
+                code = sample["code"]
+                tid = "task_seed_1" if proto == "seedance" else "task_verified"
+                expected = "https://api.hop-base.com" + sample["poll_endpoint"].replace("{task_id}", tid)
+                net = MockNetwork("normal")
+                with mock.patch.dict(os.environ, {"TASK_ID": "stale_id"}):
+                    for args in ([], ["--resume"], ["--resume", ""], ["--resume", "../bad"],
+                                 ["--resume", "VERIFIED_ID"], ["--submit", "--resume", tid]):
+                        with self.assertRaises(SystemExit) as exc:
+                            exec_mocked(code, net, args)
+                        self.assertEqual(exc.exception.code == 0, not args)
+                    self.assertEqual(net.calls, [])
+                    result = exec_mocked(code, net, ["--resume", tid])
+                    self.assertIn("0.12345678", result)
+                    self.assertEqual([(m, url) for m, url, _ in net.calls], [("GET", expected)] * 2)
+
+                def run_shell(*args):
+                    return subprocess.run(["/bin/sh", "-s", "--", *args], text=True, env=env,
+                                          input=sample["shell"], capture_output=True, timeout=5)
+                preview = run_shell()
+                self.assertEqual(preview.returncode, 0)
+                self.assertEqual(json.loads(preview.stdout.split("\n", 1)[1]), sample["payload"])
+                for args in (("--resume",), ("--resume", ""), ("--resume", "../bad"),
+                             ("--resume", "VERIFIED_ID"), ("--submit", "--resume", tid)):
+                    bad = run_shell(*args)
+                    self.assertNotEqual(bad.returncode, 0)
+                    self.assertEqual(bad.stdout, "")
+                resumed = run_shell("--resume", tid)
+                self.assertEqual(resumed.returncode, 0, resumed.stderr)
+                self.assertIn(expected, resumed.stdout.splitlines())
+                self.assertNotIn("-d", resumed.stdout.splitlines())
+                self.assertNotIn("stale_id", resumed.stdout)
+                submit = run_shell("--submit")
+                self.assertEqual(submit.returncode, 0, submit.stderr)
+                argv = submit.stdout.splitlines()
+                self.assertIn("https://api.hop-base.com" + sample["submit_endpoint"], argv)
+                self.assertEqual(argv.count("-d"), 1)
+                self.assertEqual(json.loads(argv[argv.index("-d") + 1]), sample["payload"])
+                self.assertNotIn("stale_id", submit.stdout)
+                self.assertNotIn("/tasks/", submit.stdout)
 
     def test_static_and_readme_python_snippets_ast_and_mock_exec(self):
         html = HTML_PATH.read_text(encoding="utf-8")

@@ -581,6 +581,8 @@
       color: var(--text-muted);
     }
 
+    #resume-video code { white-space: nowrap; }
+
     /* Code Tabs */
     .code-header {
       display: flex;
@@ -995,7 +997,7 @@
           <li><strong>Register:</strong> open the link above (or the <a class="proof-link" href="#clean-link-footer">clean link without referral code</a> below) → <strong>Check Terms → Google / GitHub 1-click</strong>.</li>
           <li><strong>Check Recharge before paying:</strong> open the console <strong>Recharge</strong> page to inspect live credited amount, payment-method fee, and minimum top-up threshold before sending funds (a past Dec 23, 2026 checkout preview showed <strong>$10 (~$10.67 w/ card fee)</strong>; live fees and thresholds vary by account and method).</li>
           <li><strong>Verify at $0:</strong> create a key with the model group you need and run read-only <code>GET /v1/models</code> (<strong>$0</strong>, no balance required).</li>
-          <li><strong>Check first settlement in-account:</strong> after your first real call, check terminal <code>usage.cost_usd</code> (final USD already including your group multiplier) and Console → Usage CSV.</li>
+          <li><strong>Check first settlement in-account:</strong> after your first real call, <a class="proof-link" href="#resume-video">check the existing task</a> and compare terminal <code>usage.cost_usd</code> (final USD already including your group multiplier) and Console → Usage CSV.</li>
         </ol>
       </div>
 
@@ -1366,6 +1368,14 @@ python3 -m unittest discover -s tests -v</code></pre>
 
     <!-- MODE 1: KEYLESS SPEC, COST & PAYLOAD COMPARATOR -->
     <section id="modeCompare" aria-label="Mode 1: Spec, Cost and Payload Comparator">
+      <aside class="notice-box info" id="resume-video" style="margin-bottom:14px;scroll-margin-top:90px;overflow-wrap:anywhere;line-height:1.6">
+        <strong>Already submitted a video?</strong> Select its model and copy the cURL or Python script below.
+        Run it without arguments for an offline preview. Use <code>--resume</code> with the verified task ID to check your existing job.
+        Only <code>--submit</code> creates a new, potentially billable job. Each use can create another one.<br>
+        <strong>Lost the ID?</strong> Check your logs and Console first. A matching task on a shared account may belong to someone else.
+        <a class="proof-link" href="https://hop-base.com/en/docs/api-reference/video-task">Video task guide</a> ·
+        <a class="proof-link" href="https://hop-base.com/en/docs/media/bailian">Wan task guide</a>
+      </aside>
       <div class="two-col">
         <article class="model-card slot-a" id="compareCardA"></article>
         <article class="model-card slot-b" id="compareCardB"></article>
@@ -2264,77 +2274,131 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       };
     }
 
+    // Mode 1 generates standalone scripts. Preview by default, never infer intent
+    // from an existing API key, TASK_ID, or a previous run of the same script.
     function buildCurl(model, payload) {
-      const jsonCompact = JSON.stringify(payload);
-      const safeJson = jsonCompact.replace(/'/g, "'\\''");
-      const pollSample = API_BASE + model.poll_endpoint.replace("{task_id}", "$TASK_ID");
+      const safeJson = JSON.stringify(payload).replace(/'/g, "'\\''");
+      const pollUrl = API_BASE + model.poll_endpoint.replace("{task_id}", "$2");
+      const wan = model.protocol === "bailian_wan";
+      const idField = wan ? "output.task_id" : model.protocol.startsWith("seedance") ? "task.id" : "id";
       return [
-        `# 1. Submit async task (${model.id})`,
-        `curl -sS ${API_BASE}${model.submit_endpoint} \\`,
-        `  -H "Authorization: Bearer $HOPBASE_API_KEY" \\`,
-        `  -H "Content-Type: application/json" \\`,
-        `  -d '${safeJson}'`,
-        ``,
-        `# 2. Poll until completed/SUCCEEDED (persist TASK_ID to avoid double-billing!)`,
-        `curl -sS "${pollSample}" \\`,
-        `  -H "Authorization: Bearer $HOPBASE_API_KEY"`,
-        ``,
-        `# Billing audit: read terminal usage.cost_usd (actual USD deducted; absent while running; 0 if unbilled failure).`,
-        `# Pre-run list estimates are not invoices; reconcile against console Usage CSV export if needed.`,
+        "#!/bin/sh",
+        "# Save as clip.sh. No arguments = offline preview.",
+        "# sh clip.sh --resume VERIFIED_ID   (one GET, replace VERIFIED_ID)",
+        "# sh clip.sh --submit               (one new, potentially billed job)",
+        "(",
+        "  body='" + safeJson + "'",
+        '  if [ "$#" -eq 0 ]; then',
+        '    echo "Offline preview for ' + model.id + '. No request sent."',
+        "    printf '%s\\n' \"$body\"",
+        "    exit 0",
+        "  fi",
+        '  if [ "$#" -eq 2 ] && [ "$1" = "--resume" ]; then',
+        '    case "$2" in',
+        "      ''|VERIFIED_ID|[!a-zA-Z0-9]*|*[!a-zA-Z0-9_.-]*) echo 'Supply the verified task ID only.' >&2; exit 2 ;;",
+        "    esac",
+        '    [ -n "$HOPBASE_API_KEY" ] || { echo "Set HOPBASE_API_KEY locally." >&2; exit 2; }',
+        '    # Check terminal usage.cost_usd once per task. Missing means pending.',
+        '    curl -q -fsS --max-time 30 "' + pollUrl + '" \\',
+        '      -H "Authorization: Bearer $HOPBASE_API_KEY"',
+        "    exit $?",
+        "  fi",
+        '  if [ "$#" -ne 1 ] || [ "$1" != "--submit" ]; then',
+        "    echo 'Use --resume VERIFIED_ID to check a job or --submit to create one.' >&2",
+        "    exit 2",
+        "  fi",
+        '  [ -n "$HOPBASE_API_KEY" ] || { echo "Set HOPBASE_API_KEY locally." >&2; exit 2; }',
+        "  echo 'Save " + idField + " from the response. If missing, verify in Console before trying again.' >&2",
+        '  curl -q -fsS --max-time 60 "' + API_BASE + model.submit_endpoint + '" \\',
+        '    -H "Authorization: Bearer $HOPBASE_API_KEY" \\',
+        '    -H "Content-Type: application/json" \\',
+        '    -d "$body"',
+        ")",
       ].join("\n");
     }
 
     function buildPython(model, payload) {
       const pyBody = "json.loads(" + JSON.stringify(JSON.stringify(payload)) + ")";
+      const wan = model.protocol === "bailian_wan";
+      const check = wan ? "Console and submission logs" : "GET /v1/video/tasks, Console and submission logs";
       return [
-        `import json, os, time, urllib.request`,
-        ``,
-        `API_KEY = os.environ["HOPBASE_API_KEY"]`,
-        `HEADERS = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}`,
-        `MAX_POLLS = 180  # bounded poll cap (~15 min at 5s interval; never blind-resubmit POST)`,
-        ``,
-        `def req_json(url, body=None, timeout=60):`,
-        `    data = json.dumps(body).encode() if body is not None else None`,
-        `    req = urllib.request.Request(url, data=data, headers=HEADERS)`,
-        `    with urllib.request.urlopen(req, timeout=timeout) as r:`,
-        `        return json.loads(r.read().decode())`,
-        ``,
-        `payload = ${pyBody}`,
-        `# Submit once. If POST times out, disconnects, or returns 5xx/no task_id, do NOT re-POST;`,
-        `# inspect GET /v1/video/tasks + Console Usage and verify ownership before resuming.`,
-        `submit = req_json("${API_BASE}${model.submit_endpoint}", payload, timeout=60)`,
-        `task_id = (`,
-        `    (submit.get("output") or {}).get("task_id")`,
-        `    or (submit.get("task") or {}).get("id")`,
-        `    or submit.get("id")`,
-        `    or submit.get("task_id")`,
-        `)`,
-        `if not task_id:`,
-        `    raise SystemExit("Submit returned no task_id; stop and verify in GET /v1/video/tasks + Console (do not re-POST).")`,
-        `print("Submitted task_id:", task_id)`,
-        ``,
-        `settled = False`,
-        `for _ in range(MAX_POLLS):`,
-        `    res = req_json(f"${API_BASE}${model.poll_endpoint}", timeout=30)`,
-        `    task = res.get("task") if isinstance(res.get("task"), dict) else {}`,
-        `    output = res.get("output") if isinstance(res.get("output"), dict) else {}`,
-        `    status = (output.get("task_status") or task.get("status") or res.get("status") or "").lower()`,
-        `    if status in ("completed", "succeeded", "failed", "cancelled", "canceled"):`,
-        `        usage = res.get("usage") if isinstance(res.get("usage"), dict) else {}`,
-        `        cost_usd = usage.get("cost_usd")  # root usage.cost_usd counted once (multiplier already included)`,
-        `        cost_cny = usage.get("cost")`,
-        `        outputs = output.get("video_url") or task.get("outputs") or res.get("outputs")`,
-        `        print("Terminal status:", status)`,
-        `        print("Actual USD charged (usage.cost_usd):", cost_usd if cost_usd is not None else "pending (None - verify in Console Usage CSV)")`,
-        `        print("Actual CNY reference (usage.cost):", cost_cny)`,
-        `        print("Reconcile root usage.cost_usd once per unique task_id (multiplier already included; 0 on unbilled failure; pending if missing).")`,
-        `        print("Outputs (valid 24h):", outputs)`,
-        `        settled = True`,
-        `        break`,
-        `    time.sleep(5)`,
-        ``,
-        `if not settled:`,
-        `    print(f"Poll cap ({MAX_POLLS}) reached for task_id={task_id}; do NOT re-POST - resume GET polling or check Console.")`,
+        "# Save as clip.py. No arguments = offline preview.",
+        "# python3 clip.py --resume VERIFIED_ID   (replace VERIFIED_ID, GET only)",
+        "# python3 clip.py --submit               (one new, potentially billed job)",
+        "import http.client, json, os, re, sys, time, urllib.request",
+        "",
+        "payload = " + pyBody,
+        "args = sys.argv[1:]",
+        "if not args:",
+        '    print("Offline preview. No request sent.")',
+        '    print(json.dumps(payload, indent=2))',
+        "    raise SystemExit(0)",
+        "",
+        "def valid_id(value):",
+        '    return isinstance(value, str) and value != "VERIFIED_ID" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", value)',
+        "",
+        "def read_id(data):",
+        '    for name, field in (("output", "task_id"), ("task", "id")):',
+        '        if isinstance(data.get(name), dict) and data[name].get(field):',
+        '            return data[name][field]',
+        '    return data.get("task_id") or data.get("id")',
+        "",
+        'if len(args) == 2 and args[0] == "--resume" and valid_id(args[1]):',
+        "    task_id = args[1]",
+        'elif args == ["--submit"]:',
+        "    task_id = None",
+        "else:",
+        '    raise SystemExit("Use --resume with a verified task ID or --submit for a new job.")',
+        "",
+        'key = os.environ.get("HOPBASE_API_KEY", "").strip()',
+        "if not key:",
+        '    raise SystemExit("Set HOPBASE_API_KEY locally.")',
+        'headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}',
+        "",
+        "def req_json(url, body=None, timeout=30):",
+        "    data = json.dumps(body).encode() if body is not None else None",
+        "    req = urllib.request.Request(url, data=data, headers=headers)",
+        "    try:",
+        "        with urllib.request.urlopen(req, timeout=timeout) as r:",
+        "            response = json.loads(r.read())",
+        "            if not isinstance(response, dict):",
+        "                raise ValueError()",
+        "            return response",
+        "    except (OSError, ValueError, http.client.HTTPException) as err:",
+        '        code = getattr(err, "code", "no valid response")',
+        "        if body is not None:",
+        '            raise SystemExit(f"Submit error ({code}). Do not resubmit. Check ' + check + '.")',
+        '        raise SystemExit(f"Poll error ({code}). Resume with --resume {task_id}.")',
+        "",
+        "if task_id is None:",
+        '    submit = req_json("' + API_BASE + model.submit_endpoint + '", payload, timeout=60)',
+        "    task_id = read_id(submit)",
+        "    if not valid_id(task_id):",
+        '        raise SystemExit("No confirmed ID. Do not resubmit. Check ' + check + '.")',
+        '    print("Save this task ID:", task_id, flush=True)',
+        "",
+        "MAX_POLLS = 180",
+        "for attempt in range(MAX_POLLS):",
+        "    if attempt:",
+        "        time.sleep(" + (wan ? 15 : 5) + ")",
+        '    res = req_json(f"' + API_BASE + model.poll_endpoint + '")',
+        "    returned = read_id(res)",
+        "    if returned is not None and returned != task_id:",
+        '        raise SystemExit("Different task ID. Check the original receipt before attributing any charge.")',
+        '    task = res.get("task") if isinstance(res.get("task"), dict) else {}',
+        '    output = res.get("output") if isinstance(res.get("output"), dict) else {}',
+        '    status = (output.get("task_status") or task.get("status") or res.get("status") or "").lower()',
+        '    if status in ("completed", "succeeded", "failed", "cancelled", "canceled"):',
+        '        usage = res.get("usage") if isinstance(res.get("usage"), dict) else {}',
+        '        cost_usd = usage.get("cost_usd")  # Final USD for this task. Never multiply it again.',
+        '        outputs = output.get("video_url") or task.get("outputs") or res.get("outputs")',
+        '        print("Task:", task_id, "Status:", status)',
+        '        print("Charge (usage.cost_usd):", cost_usd if cost_usd is not None else "pending (None - verify in Console Usage)")',
+        '        print("Same charge in CNY (usage.cost):", usage.get("cost"))',
+        '        print("Outputs:", outputs)',
+        "        break",
+        "else:",
+        '    print(f"Poll cap ({MAX_POLLS}) reached. Check again with --resume {task_id}.")',
       ].join("\n");
     }
 
@@ -2432,11 +2496,16 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
           <div class="code-header">
             <div class="code-tabs">
               <button type="button" class="code-tab ${tab === "json" ? "active" : ""}" data-slot="${slotKey}" data-tab="json">JSON Body</button>
-              <button type="button" class="code-tab ${tab === "curl" ? "active" : ""}" data-slot="${slotKey}" data-tab="curl">cURL (Submit + Poll)</button>
-              <button type="button" class="code-tab ${tab === "python" ? "active" : ""}" data-slot="${slotKey}" data-tab="python">Python Async Runner</button>
+              <button type="button" class="code-tab ${tab === "curl" ? "active" : ""}" data-slot="${slotKey}" data-tab="curl">cURL</button>
+              <button type="button" class="code-tab ${tab === "python" ? "active" : ""}" data-slot="${slotKey}" data-tab="python">Python 3</button>
             </div>
             <button type="button" class="btn-mini" data-copy-slot="${slotKey}">Copy ${tab.toUpperCase()}</button>
           </div>
+          ${tab === "json" ? "" : `<div class="mono-sub" style="margin:4px 0 10px;overflow-wrap:anywhere">
+            Save as <code>clip.${tab === "curl" ? "sh" : "py"}</code>. Replace <code>VERIFIED_ID</code> with your original task ID.
+            <br><code>${tab === "curl" ? "sh clip.sh" : "python3 clip.py"} --resume VERIFIED_ID</code>
+            · ${tab === "curl" ? "one GET" : "GET polling only"}
+          </div>`}
           <pre><code id="codeOut-${slotKey}">${esc(codeText)}</code></pre>
         </div>
       `;
@@ -2502,7 +2571,9 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
       if (state.ratio !== "16:9") p.set("ratio", state.ratio);
       if (state.audio) p.set("audio", "1");
       if (state.mode === "arena") p.set("mode", "arena");
-      const newUrl = window.location.pathname + "?" + p.toString();
+      const hash = window.location.hash || "";
+      const newUrl = window.location.pathname + "?" + p.toString() +
+        (state.mode === "arena" && hash === "#resume-video" ? "" : hash);
       window.history.replaceState(null, "", newUrl);
     }
 
@@ -3431,6 +3502,8 @@ print("Reconcile paid runs via terminal usage.cost_usd, never estimates alone.")
 
     function bindEvents() {
       $("tabCompare").addEventListener("click", () => setMode("compare"));
+      const resumeHelp = document.querySelector('#prePaymentPath a[href="#resume-video"]');
+      if (resumeHelp) resumeHelp.addEventListener("click", () => setMode("compare"));
       $("tabArena").addEventListener("click", () => setMode("arena"));
 
       $("modelA").addEventListener("change", (e) => {
