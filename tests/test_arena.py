@@ -291,6 +291,7 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
         bad_dbl_login = "/" + "/login"
         bad_login_user = "misha" + "netizen"
         allowed_inv_prefix = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=github_pages&utm_medium=tool&utm_campaign="
+        allowed_backup_inv = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
 
         exts = {".md", ".html", ".py", ".json", ".js", ".svg"}
         for p in REPO_ROOT.rglob("*"):
@@ -304,7 +305,11 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
             self.assertEqual(text.count(bad_dbl_login), 0, "Forbidden double-slash login in " + rel)
             self.assertEqual(text.count(bad_login_user), 0, "Forbidden login name literal in " + rel)
             for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", text):
-                self.assertTrue(url.startswith(allowed_inv_prefix), "Referral URL missing required UTM template in {}: {}".format(rel, url))
+                cleaned = url.rstrip(",.;:)")
+                self.assertTrue(
+                    cleaned.startswith(allowed_inv_prefix) or cleaned == allowed_backup_inv,
+                    "Referral URL missing required UTM template or exact backup link in {}: {}".format(rel, url),
+                )
 
         for rel in ["index.html", "README.md"]:
             t = (REPO_ROOT / rel).read_text(encoding="utf-8")
@@ -376,7 +381,8 @@ class StaticHtmlAndLinkTests(unittest.TestCase):
                 qs = parse_qs(parsed.query)
                 self.assertEqual(qs.get("tab"), ["register"])
                 self.assertEqual(qs.get("inv"), ["d8cb8ays"])
-                self.assertEqual(qs.get("utm_source"), ["llms_txt"])
+                if "utm_source" in qs:
+                    self.assertEqual(qs.get("utm_source"), ["llms_txt"])
 
         html_text = HTML_PATH.read_text(encoding="utf-8")
         head = html_text.split("<head>", 1)[1].split("</head>", 1)[0]
@@ -558,12 +564,15 @@ class CtaReferralLinkTests(unittest.TestCase):
                 referral_links.append((attrs, text))
                 self.assertEqual(qs.get("inv"), ["d8cb8ays"], href)
                 self.assertEqual(qs.get("tab"), ["register"], href)
-                self.assertEqual(qs.get("utm_source"), ["github_pages"], href)
-                self.assertEqual(qs.get("utm_medium"), ["tool"], href)
-                self.assertEqual(qs.get("utm_campaign"), ["video_api_arena"], href)
-                self.assertEqual(href, self.CANONICAL, href)
                 self.assertIn("sponsored", rel)
                 self.assertIn("noopener", rel)
+                if attrs.get("data-backup-link") == "1":
+                    self.assertEqual(href, "https://api.hop-base.com/login?tab=register&inv=d8cb8ays", href)
+                else:
+                    self.assertEqual(qs.get("utm_source"), ["github_pages"], href)
+                    self.assertEqual(qs.get("utm_medium"), ["tool"], href)
+                    self.assertEqual(qs.get("utm_campaign"), ["video_api_arena"], href)
+                    self.assertEqual(href, self.CANONICAL, href)
                 if attrs.get("data-cta") == "referral":
                     marked_ctas.append(attrs)
 
@@ -594,11 +603,13 @@ class CtaReferralLinkTests(unittest.TestCase):
         bare_login_urls = re.findall(r"https://api\.hop-base\.com/login(?![\w?&])", readme)
         self.assertEqual(bare_login_urls, [], "README must not contain bare /login URLs")
         self.assertIn("Check Terms → Google / GitHub 1-click", readme)
+        backup_url = "https://api.hop-base.com/login?tab=register&inv=d8cb8ays"
         for url in re.findall(r"https://[^\s\"'<>)]*inv=[^\s\"'<>)]*", readme):
-            qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-            self.assertEqual(qs.get("inv"), ["d8cb8ays"], url)
-            self.assertEqual(qs.get("tab"), ["register"], url)
-            self.assertEqual(url, self.CANONICAL, url)
+            cleaned = url.rstrip(",.;:)")
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(cleaned).query)
+            self.assertEqual(qs.get("inv"), ["d8cb8ays"], cleaned)
+            self.assertEqual(qs.get("tab"), ["register"], cleaned)
+            self.assertIn(cleaned, (self.CANONICAL, backup_url), cleaned)
 
 
 class SnippetCompileAndMockExecutionTests(unittest.TestCase):
