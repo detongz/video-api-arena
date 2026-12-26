@@ -63,7 +63,6 @@
       font-family: var(--sans);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
     a { color: var(--accent); text-decoration: none; }
@@ -900,6 +899,7 @@
       flex-direction: column;
       gap: 11px;
       min-width: 0;
+      overflow-wrap: anywhere;
     }
     .proof-card h3 {
       margin: 6px 0 0;
@@ -929,9 +929,11 @@
     .proof-link { font-weight: 600; overflow-wrap: anywhere; }
     .proof-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 
+    #proofs .badge, #proofs .btn, .key-row .btn { max-width: 100%; white-space: normal; }
+
     /* Responsive Breakpoints */
     @media (max-width: 960px) {
-      .proofs-grid { grid-template-columns: 1fr; }
+      .proofs-grid { grid-template-columns: minmax(0, 1fr); }
       .two-col { grid-template-columns: 1fr; }
       .params-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .delta-strip { grid-template-columns: 1fr; }
@@ -1237,7 +1239,7 @@ claude</code></pre>
             <div class="proof-part">
               <span class="proof-label bill">可核账单 · Reference Price &amp; All-or-Nothing</span>
               <p>
-                Live pricing-feed reference tiers (2026-12-25): <code>1K</code> <strong>$0.0336</strong>, <code>2K</strong> <strong>$0.0504</strong>, <code>4K</strong> <strong>$0.1134</strong> (feed also lists <code>8k</code> $0.3402 with <code>n ≤ 1</code>). <code>Gemini Value</code> bills per image delivered; <code>Enterprise</code> bills by token ($1.5 in / $0.075 cached / $30 image output per 1M tok). Official <strong>all-or-nothing</strong> rule: <em>"if any image fails, the whole request fails and is not billed"</em> (no partial result or partial charge). Reconcile via <strong><code>usage.cost_usd</code></strong> on sync body or terminal <code>GET /v1/images/tasks?task_id=...</code> (unbilled <code>failed</code> = <code>0</code>; settled-then-failed shows real settled charge).
+                Live pricing-feed reference tiers (2026-12-25): <code>1K</code> <strong>$0.0336</strong>, <code>2K</code> <strong>$0.0504</strong>, <code>4K</code> <strong>$0.1134</strong> (feed also lists <code>8k</code> $0.3402 with <code>n ≤ 1</code>). <code>Gemini Value</code> bills per image delivered; <code>Enterprise</code> bills by token ($1.5 in / $0.075 cached / $30 image output per 1M tok). Official <strong>all-or-nothing</strong> rule: <em>"if any image fails, the whole request fails and is not billed"</em> (no partial result or partial charge). Reconcile via <strong><code>usage.cost_usd</code></strong> on sync body or terminal <code>GET /v1/images/tasks?task_id=...</code> (unbilled <code>failed</code> = <code>0</code>; settled-then-failed shows real settled charge).
               </p>
             </div>
           </article>
