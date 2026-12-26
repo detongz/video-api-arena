@@ -42,7 +42,7 @@ All HopBase figures are unmodified official USD `list_price` before group multip
 
 - **Partner referral signup link (disclosed — no extra cost to you; maintainer may earn a referral commission on eligible purchases, not merely on signup):** https://api.hop-base.com/login?tab=register&inv=d8cb8ays&utm_source=llms_txt&utm_medium=reference&utm_campaign=video_api_arena
   Backup link (if UTM params are stripped, keeps `tab=register&inv=d8cb8ays`): https://api.hop-base.com/login?tab=register&inv=d8cb8ays
-  For models actually listed on HopBase (Seedance 2.5 / 2.0, Kling 4.5 / 4.0, Nano Banana 3, DeepSeek V4.1 SG, Claude models) — HopBase has no Seedance 2.6 and no Veo. Check Terms → Google / GitHub 1-click.
+  For models actually listed on HopBase (Seedance 2.5 / 2.0, Kling 4.5 / 4.0, Nano Banana 3, DeepSeek V4.1 SG, Claude models) — HopBase has no Seedance 2.6 and no Veo. On Create account, enter your email and the six-digit verification code. Review the terms and check the box if you agree, then select Next.
 - Before paying, [check the model ID](https://detongz.github.io/video-api-arena/#model-access-check) via the read-only `GET /v1/models` endpoint ($0). Review payment fees and credited funds [at checkout](https://hop-base.com/blog/ai-api-payment-methods-alipay-wechat-card). [Check remaining limits for HTTP 402](https://detongz.github.io/hopbase-api-skill/#check-402).
 - Once a video finishes, count the final `usage.cost_usd` once per unique task ID. Repeated polls show the same charge. Missing cost is pending. An unknown submission requires verification before another POST.
 - Clean link without referral code: https://api.hop-base.com/login
