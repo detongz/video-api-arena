@@ -450,13 +450,13 @@ async function runTests() {
         outputs: ["https://cdn.example.com/sd_nested.mp4"],
         usage: { completion_tokens: 108000 },
       },
-      usage: { cost_usd: 0.8667, cost: 5.89356, currency: "CNY" },
+      usage: { cost_usd: 1.25, cost: 8.50, currency: "CNY" },
     },
     "seedance"
   );
   assert.strictEqual(sdPoll.status, "completed");
   assert.strictEqual(sdPoll.videoUrl, "https://cdn.example.com/sd_nested.mp4");
-  assert.strictEqual(sdPoll.actualCost, 0.8667);
+  assert.strictEqual(sdPoll.actualCost, 1.25);
   assert.strictEqual(sdPoll.compTokens, 108000);
 
   // Mode 2 ambiguous submit (timeout / 503 / 200 without task_id) -> persistent needs_verification, NOT failed/$0, survives reload
